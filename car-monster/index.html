@@ -146,6 +146,38 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .mode.on svg{filter:none;opacity:1}
 .board.fuel-board .rows,.board.mon .rows{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 @media(min-width:900px){.board.fuel-board .rows,.board.mon .rows{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* hero */
+.hero-card{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;align-items:center;background:radial-gradient(circle at 15% 40%,#3a5bb8 0,transparent 55%),linear-gradient(135deg,#16233f,#2b3f7a);color:#fff;border-radius:18px;padding:12px 18px;margin-bottom:12px;position:relative;overflow:hidden}
+.hero-art{width:180px;height:200px;position:relative}
+.hero-idle{width:100%;height:100%;animation:idle 2.4s ease-in-out infinite}
+@keyframes idle{50%{transform:translateY(-5px)}}
+.hero-art svg{width:100%;height:100%;overflow:visible;display:block}
+.hero-info{min-width:0}
+.hero-name{font-size:15px;opacity:.8}
+.hero-title{font-family:"Black Han Sans";font-size:clamp(24px,3vw,32px);line-height:1.1;margin-top:2px}
+.lv{display:flex;align-items:baseline;gap:6px;margin-top:4px;font-family:"Black Han Sans";font-size:20px;color:var(--yellow)}
+.lv b{font-weight:400;font-size:52px;line-height:1}
+.xpbar{height:18px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden;margin-top:6px;border:2px solid rgba(255,255,255,.25)}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd84a,#ff8a1f);border-radius:999px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.xptext{font-size:13px;opacity:.85;margin-top:5px}
+.gear{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.gear span{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.55)}
+.gear span.on{background:var(--yellow);color:var(--navy)}
+.gear span.next{outline:2px dashed var(--yellow);outline-offset:-2px;color:#fff}
+.lunge{animation:lunge .55s}
+@keyframes lunge{30%{transform:translateX(30px) rotate(9deg) scale(1.06)}65%{transform:translateX(-5px)}}
+.xp-float{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-family:"Black Han Sans";color:var(--yellow);font-size:24px;white-space:nowrap;animation:xpf 1.25s forwards;pointer-events:none;text-shadow:0 2px 0 #16233f}
+@keyframes xpf{0%{opacity:0;transform:translate(-50%,12px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
+.slash{position:absolute;inset:0;pointer-events:none;animation:slashfade .6s forwards}
+.slash svg{width:100%;height:100%}
+.slash path{stroke-dasharray:130;stroke-dashoffset:130;animation:slash .28s ease-out forwards}
+@keyframes slash{to{stroke-dashoffset:0}}
+@keyframes slashfade{70%{opacity:1}100%{opacity:0}}
+.evolve{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}
+.evolve svg{width:120px;height:135px}
+.evolve .old{opacity:.55;transform:scale(.85)}
+.evolve .arrow{font-size:30px;color:var(--orange)}
+@media(max-width:560px){.hero-card{grid-template-columns:120px minmax(0,1fr);gap:10px;padding:10px 12px}.hero-art{width:120px;height:135px}.lv b{font-size:40px}.evolve svg{width:96px;height:108px}}
 .shelf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-top:10px}
 .trophy{background:#f5f8fe;border-radius:16px;padding:8px 6px;text-align:center;border:2px solid var(--line)}
 .trophy svg{width:84px;height:54px}
@@ -465,6 +497,86 @@ const DEFAULT_MONSTERS = [
 ];
 const FUEL_MAX = 4, HP_MAX = 4;
 
+/* ---------- 히어로 (몬스터 배틀의 주인공) ----------
+   2026-11-28: 아이가 그린 그림을 캐릭터로 만들 예정. 그림이 오기 전까지 임시 캐릭터를 쓴다.
+   캐릭터를 바꿀 때는 heroSvg(tier)만 새 그림으로 바꾸면 된다 (tier 0~4 = Lv1, 10, 20, 30, 40). */
+const XP_HIT = 30, XP_KILL = 40;           // 공격 성공 +30, 격파 보너스 +40
+const TIERS = [
+  {lv:1,  title:'새싹 용사',   gear:'맨손'},
+  {lv:10, title:'나무칼 용사', gear:'나무 칼·방패'},
+  {lv:20, title:'망토 기사',   gear:'투구·망토'},
+  {lv:30, title:'빛의 기사',   gear:'빛나는 검·갑옷'},
+  {lv:40, title:'전설의 영웅', gear:'날개·황금 오라'},
+];
+const lvOf = xp => Math.min(99, 1 + Math.floor((xp||0) / state.xpPer));
+const tierOf = lv => lv >= 40 ? 4 : lv >= 30 ? 3 : lv >= 20 ? 2 : lv >= 10 ? 1 : 0;
+function heroSvg(t){
+  const metal = t >= 4 ? ['#fff6c2','#ffcc33','#a86f00'] : ['#ffffff','#c3ccdb','#76819a'];
+  const line = '#2a1f3d';
+  const sleeve = t >= 3 ? `url(#ha${t})` : '#ff8a1f';
+  const sword = t < 1 ? '' : t < 3
+    ? `<g transform="translate(112 118) rotate(28)">
+        <rect x="-5" y="-58" width="10" height="50" rx="4" fill="#d39a5a" stroke="#6b3e12" stroke-width="2.5"/>
+        <path d="M-2 -52 V-14" stroke="#f0c48c" stroke-width="2" stroke-linecap="round"/>
+        <rect x="-13" y="-11" width="26" height="7" rx="3" fill="#8a5a2a" stroke="#4a2c10" stroke-width="2"/>
+        <rect x="-4" y="-5" width="8" height="15" rx="3" fill="#6b3e12"/></g>`
+    : `<g transform="translate(112 118) rotate(28)">
+        <path d="M-7 -8 L-6 -${t>=4?78:70} L0 -${t>=4?88:80} L6 -${t>=4?78:70} L7 -8 Z" fill="${t>=4?'#fff3a0':'#9fe8ff'}" opacity=".55" filter="url(#hb${t})"/>
+        <path d="M-5 -8 L-5 -${t>=4?76:68} L0 -${t>=4?84:76} L5 -${t>=4?76:68} L5 -8 Z" fill="${t>=4?'#ffe873':'#c8f3ff'}" stroke="${t>=4?'#a86f00':'#2a7fa8'}" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M0 -12 V-${t>=4?74:66}" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <path d="M-16 -12 Q0 -4 16 -12 L14 -6 Q0 2 -14 -6 Z" fill="url(#ha${t})" stroke="${line}" stroke-width="2"/>
+        <rect x="-4" y="-6" width="8" height="15" rx="3" fill="#3a2a5a"/><circle cx="0" cy="12" r="4.5" fill="${t>=4?'#e8323c':'#2b6cf0'}" stroke="${line}" stroke-width="1.5"/></g>`;
+  const shield = t < 1 ? '' : t < 3
+    ? `<g transform="translate(48 120)"><circle r="19" fill="#d39a5a" stroke="#6b3e12" stroke-width="3"/>
+        <path d="M-17 -6 H17 M-17 6 H17" stroke="#8a5a2a" stroke-width="2"/><circle r="5" fill="#9aa3b3" stroke="#4a4f5c" stroke-width="2"/></g>`
+    : `<g transform="translate(48 120)"><path d="M-19 -20 H19 V0 Q19 18 0 26 Q-19 18 -19 0 Z" fill="url(#ha${t})" stroke="${line}" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M-13 -14 H13 V0 Q13 13 0 19 Q-13 13 -13 0 Z" fill="${t>=4?'#e8323c':'#2b6cf0'}" opacity=".9"/>
+        <path d="M0 -10 L3 -3 L10 -3 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-10 -3 L-3 -3 Z" fill="#ffe873" stroke="${line}" stroke-width="1.2"/></g>`;
+  const helmet = t < 2 ? `<path d="M53 54 Q50 26 74 24 L71 14 L83 23 L90 12 L95 26 Q110 30 107 54 Q99 40 80 41 Q63 40 53 54 Z" fill="#4a2c17" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/>`
+    : `<path d="M51 58 Q50 22 80 22 Q110 22 109 58 L101 58 Q100 40 80 40 Q60 40 59 58 Z" fill="${t>=3?`url(#ha${t})`:'#9aa3b3'}" stroke="${line}" stroke-width="2.8" stroke-linejoin="round"/>
+       <path d="M58 40 Q80 32 102 40" stroke="${t>=3?'#fff':'#c9d0dc'}" stroke-width="2" fill="none" opacity=".8"/>
+       ${t===2 ? `<path d="M80 22 Q76 6 92 2 Q86 12 96 10 Q86 22 80 22 Z" fill="#e8323c" stroke="#8a1520" stroke-width="2"/>` : ''}
+       ${t===3 ? `<circle cx="80" cy="33" r="5" fill="#2b6cf0" stroke="${line}" stroke-width="1.8"/><circle cx="78.5" cy="31.5" r="1.5" fill="#fff"/>` : ''}
+       ${t>=4 ? `<path d="M52 40 Q38 30 36 14 Q46 26 56 30 Z M108 40 Q122 30 124 14 Q114 26 104 30 Z" fill="#fff6c2" stroke="#a86f00" stroke-width="2"/>
+                 <path d="M68 24 L72 10 L80 20 L88 10 L92 24 Z" fill="#ffcc33" stroke="#a86f00" stroke-width="2" stroke-linejoin="round"/>
+                 <circle cx="80" cy="33" r="5.5" fill="#e8323c" stroke="${line}" stroke-width="1.8"/><circle cx="78.5" cy="31.5" r="1.5" fill="#fff"/>` : ''}`;
+  return `<svg viewBox="0 0 160 180" class="hero-svg"><defs>
+      <linearGradient id="ha${t}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${metal[0]}"/><stop offset=".5" stop-color="${metal[1]}"/><stop offset="1" stop-color="${metal[2]}"/></linearGradient>
+      <radialGradient id="hr${t}"><stop offset="0" stop-color="#fff6a8" stop-opacity=".95"/><stop offset=".55" stop-color="#ffcc33" stop-opacity=".35"/><stop offset="1" stop-color="#ffcc33" stop-opacity="0"/></radialGradient>
+      <filter id="hb${t}" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4"/></filter></defs>
+    <ellipse cx="80" cy="166" rx="40" ry="7" fill="#000" opacity=".22"/>
+    ${t>=4 ? `<circle cx="80" cy="96" r="80" fill="url(#hr${t})"/>
+      <g fill="#fff6a8"><path d="M22 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M140 70 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/><path d="M30 140 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>
+      <g fill="#fffdf2" stroke="#d9a520" stroke-width="2.2" stroke-linejoin="round">
+        <path d="M64 92 C44 66 22 52 6 62 C18 68 10 80 24 84 C12 92 22 104 36 100 C32 112 48 116 60 106 Z"/>
+        <path d="M96 92 C116 66 138 52 154 62 C142 68 150 80 136 84 C148 92 138 104 124 100 C128 112 112 116 100 106 Z"/></g>` : ''}
+    ${t>=2 ? `<path d="M60 84 L100 84 L114 154 Q80 162 46 154 Z" fill="${t>=4?'#7a3fd6':'#e8323c'}" stroke="${t>=4?'#3b1773':'#8a1520'}" stroke-width="2.5" stroke-linejoin="round"/>
+      ${t>=4?`<path d="M47 152 Q80 160 113 152" stroke="#ffcc33" stroke-width="4" fill="none"/>`:''}` : ''}
+    <rect x="65" y="126" width="13" height="30" rx="5" fill="${t>=3?`url(#ha${t})`:'#2b4c9a'}" stroke="${line}" stroke-width="2.2"/>
+    <rect x="82" y="126" width="13" height="30" rx="5" fill="${t>=3?`url(#ha${t})`:'#2b4c9a'}" stroke="${line}" stroke-width="2.2"/>
+    <ellipse cx="70" cy="158" rx="11" ry="6.5" fill="#5a3a1a" stroke="${line}" stroke-width="2"/><ellipse cx="90" cy="158" rx="11" ry="6.5" fill="#5a3a1a" stroke="${line}" stroke-width="2"/>
+    <rect x="57" y="82" width="46" height="50" rx="15" fill="${t>=3?`url(#ha${t})`:'#ff8a1f'}" stroke="${line}" stroke-width="2.6"/>
+    ${t>=3 ? `<circle cx="80" cy="102" r="9" fill="${t>=4?'#e8323c':'#2b6cf0'}" stroke="${line}" stroke-width="2"/><path d="M80 96 l2 4 4.5 .5 -3.3 3 1 4.5 -4.2 -2.4 -4.2 2.4 1 -4.5 -3.3 -3 4.5 -.5z" fill="#ffe873"/>
+             <path d="M58 92 H102" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`
+           : `<path d="M80 95 l3 6 6.5 1 -4.7 4.5 1.1 6.5 -5.9 -3.1 -5.9 3.1 1.1 -6.5 -4.7 -4.5 6.5 -1z" fill="#ffe873" stroke="#c96a00" stroke-width="1.2"/>`}
+    <rect x="57" y="120" width="46" height="8" rx="3" fill="#5a3a1a"/><rect x="75" y="119" width="10" height="10" rx="2" fill="#ffcc33" stroke="${line}" stroke-width="1.5"/>
+    <rect x="43" y="88" width="15" height="32" rx="7.5" fill="${sleeve}" stroke="${line}" stroke-width="2.2"/>
+    <rect x="102" y="88" width="15" height="30" rx="7.5" fill="${sleeve}" stroke="${line}" stroke-width="2.2"/>
+    <circle cx="50" cy="121" r="7" fill="#ffd9b8" stroke="${line}" stroke-width="2"/>
+    ${sword}
+    <circle cx="111" cy="118" r="7" fill="#ffd9b8" stroke="${line}" stroke-width="2"/>
+    ${shield}
+    <circle cx="55" cy="60" r="5.5" fill="#ffd9b8" stroke="${line}" stroke-width="2"/><circle cx="105" cy="60" r="5.5" fill="#ffd9b8" stroke="${line}" stroke-width="2"/>
+    <circle cx="80" cy="58" r="26" fill="#ffd9b8" stroke="${line}" stroke-width="2.6"/>
+    <ellipse cx="71" cy="61" rx="4.5" ry="5.8" fill="#2a1a10"/><ellipse cx="89" cy="61" rx="4.5" ry="5.8" fill="#2a1a10"/>
+    <circle cx="72.5" cy="58.8" r="1.7" fill="#fff"/><circle cx="90.5" cy="58.8" r="1.7" fill="#fff"/>
+    <path d="M65 52 L76 54 M95 52 L84 54" stroke="#4a2c17" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M73 70 Q80 77 87 70" stroke="#8a3a2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <circle cx="63" cy="68" r="4" fill="#ff8aa0" opacity=".45"/><circle cx="97" cy="68" r="4" fill="#ff8aa0" opacity=".45"/>
+    ${helmet}
+  </svg>`;
+}
+
 /* ---------- 저장 ---------- */
 const KEY = 'car-monster-v1';
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -473,7 +585,7 @@ function freshStudent(name, car){
   return { id:uid(), name, car,
     cars: DEFAULT_MISSIONS.map(()=>({fuel:0,last:'',laps:0})),
     mons: DEFAULT_MONSTERS.map(()=>({hp:HP_MAX,last:'',kills:0})),
-    stickers:0, owed:0 };
+    stickers:0, owed:0, xp:0 };
 }
 function load(){
   let s = null;
@@ -485,6 +597,7 @@ function load(){
     monsters: s.monsters || DEFAULT_MONSTERS.map(m=>({...m})),
     pin: s.pin || '', sound: s.sound !== false, daily: s.daily !== false,
     undo: s.undo || [], view: s.view === 'mon' ? 'mon' : 'car',
+    xpPer: Math.max(10, Math.min(500, +s.xpPer || 50)),   // 레벨업에 필요한 경험치 (선생님 화면에서 바꿈)
   };
 }
 let state = load();
@@ -571,7 +684,8 @@ function render(){
       ${s ? `<button class="btn" data-act="editStudent">학생 수정</button>
       <button class="btn" data-act="gave">스티커 줬어요 ✓</button>
       <button class="btn" data-act="undo">↩ 되돌리기${state.undo.length?` (${state.undo.length})`:''}</button>
-      <button class="btn" data-act="resetBoard">판 새로 시작</button>` : ''}
+      <button class="btn" data-act="resetBoard">판 새로 시작</button>
+      <button class="btn" data-act="hero">⚔️ 히어로 레벨</button>` : ''}
       <button class="btn" data-act="daily">하루 한 칸 규칙: ${state.daily?'켬':'끔'}</button>
       <button class="btn" data-act="sound">소리: ${state.sound?'켬':'끔'}</button>
       <button class="btn" data-act="backup">백업</button>
@@ -592,7 +706,7 @@ function render(){
   const V = state.view === 'mon' ? 'mon' : 'car';
   h += `<div class="modes">
     <button class="mode car ${V==='car'?'on':''}" data-view="car">${CARS[s.car].svg()}<span>자동차 레이스</span></button>
-    <button class="mode mon ${V==='mon'?'on':''}" data-view="mon">${MONS[2].svg()}<span>몬스터 배틀</span></button></div>`;
+    <button class="mode mon ${V==='mon'?'on':''}" data-view="mon">${heroSvg(tierOf(lvOf(s.xp)))}<span>몬스터 배틀</span></button></div>`;
   if (V === 'car'){
   h += `<section class="board fuel-board">
     <div class="board-head">${FLAG}<h2>FUEL UP FOR <em>SUCCESS!</em></h2>${FLAG}</div><div class="rows">`;
@@ -611,7 +725,7 @@ function render(){
     <div class="prize"><small>연료 네 칸을 채우면</small><b>스티커 1개!</b></div></div></section>`;
   } else {
 
-  h += `<section class="board mon"><div class="board-head"><h2>DEFEAT THE MISTAKE <em>MONSTERS!</em></h2></div><div class="rows">`;
+  h += `<section class="board mon"><div class="board-head"><h2>DEFEAT THE MISTAKE <em>MONSTERS!</em></h2></div>${heroCard(s)}<div class="rows">`;
   state.monsters.forEach((m,i)=>{
     const c = s.mons[i], done = state.daily && c.last === t && !T;
     h += `<div class="row mon-row">
@@ -634,6 +748,69 @@ function render(){
   </div></section>`;
   if (!T) h += `<div class="foot"><button class="t-door" data-act="teacher">선생님</button></div>`;
   app.innerHTML = h;
+}
+
+function heroCard(s){
+  const lv = lvOf(s.xp), t = tierOf(lv), into = (s.xp||0) % state.xpPer;
+  const max = lv >= 99;
+  const next = TIERS.find(x => x.lv > lv);
+  return `<div class="hero-card">
+    <div class="hero-art" id="hero"><div class="hero-idle">${heroSvg(t)}</div></div>
+    <div class="hero-info">
+      <div class="hero-name">${esc(s.name)}의 히어로</div>
+      <div class="hero-title">${TIERS[t].title}</div>
+      <div class="lv"><span>Lv</span><b>${lv}</b></div>
+      <div class="xpbar"><i style="width:${max?100:Math.round(into/state.xpPer*100)}%"></i></div>
+      <div class="xptext">${max?'최고 레벨!':`다음 레벨까지 경험치 ${state.xpPer-into}`} · 공격 +${XP_HIT}, 격파 +${XP_KILL}</div>
+      <div class="gear">${TIERS.slice(1).map((x,k)=>`<span class="${t>=k+1?'on':next&&next.lv===x.lv?'next':''}">${t>=k+1?'✔':'🔒'} Lv${x.lv} ${x.gear}</span>`).join('')}</div>
+    </div></div>`;
+}
+function eulReul(w){ const c = w.charCodeAt(w.length-1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; }
+function gainXP(s, amt){
+  const before = lvOf(s.xp); s.xp = (s.xp||0) + amt;
+  return { before, after: lvOf(s.xp) };
+}
+function heroAttack(i, amt){
+  const hero = document.querySelector('#hero svg'); anim(hero, 'lunge', 600);
+  const box = document.getElementById('hero');
+  if (box){ const f = document.createElement('div'); f.className='xp-float'; f.textContent = `+${amt} EXP`; box.appendChild(f); setTimeout(()=>f.remove(), 1300); }
+  const pic = document.getElementById(`mon${i}`);
+  if (pic){ const sl = document.createElement('div'); sl.className='slash';
+    sl.innerHTML = `<svg viewBox="0 0 100 100"><path d="M12 82 Q50 50 90 14" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M12 82 Q50 50 90 14" stroke="#ffd84a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+    pic.appendChild(sl); setTimeout(()=>sl.remove(), 600); }
+}
+function levelUp(before, after){
+  const tb = tierOf(before), ta = tierOf(after);
+  SFX.fanfare(); confetti();
+  if (ta > tb){
+    modal(`<div class="celebrate lvup"><h3>변신! ${TIERS[ta].title}</h3>
+      <div class="evolve"><div class="old">${heroSvg(tb)}</div><div class="arrow">➜</div><div class="new dance">${heroSvg(ta)}</div></div>
+      <p><b>Lv ${after}</b> 달성! 새 장비 <b>${TIERS[ta].gear}</b>${eulReul(TIERS[ta].gear)} 얻었어요!</p>
+      <div class="m-actions" style="justify-content:center"><button class="btn primary" data-close>더 강해졌다!</button></div></div>`);
+  } else {
+    modal(`<div class="celebrate lvup"><h3>레벨 업!</h3>
+      <div class="stage"><div class="dance" style="display:inline-block">${heroSvg(ta).replace('<svg','<svg style="width:120px;height:135px"')}</div></div>
+      <p><b>Lv ${before} → Lv ${after}</b></p>${TIERS.find(x=>x.lv>after) ? `<p class="muted">Lv ${TIERS.find(x=>x.lv>after).lv}이 되면 ${TIERS.find(x=>x.lv>after).gear}!</p>` : ''}
+      <div class="m-actions" style="justify-content:center"><button class="btn primary" data-close>계속 싸우자!</button></div></div>`);
+  }
+}
+function heroForm(){
+  const s = cur(); if (!s) return;
+  const bg = modal(`<h3>히어로 레벨</h3>
+    <p class="muted" style="margin-top:0">공격 성공 +${XP_HIT}, 격파 보너스 +${XP_KILL}. 레벨업 경험치가 50이면 주 2회 수업으로 두 달쯤에 Lv 40이에요.</p>
+    <div class="field">레벨업에 필요한 경험치 (모든 학생 공통, 10~500)<input id="h-per" type="number" inputmode="numeric" min="10" max="500" value="${state.xpPer}"></div>
+    <div class="field">${esc(s.name)}의 지금 레벨 (고칠 때만)<input id="h-lv" type="number" inputmode="numeric" min="1" max="99" value="${lvOf(s.xp)}"></div>
+    <div class="m-actions"><span></span><div style="display:flex;gap:8px"><button class="btn" data-close>취소</button><button class="btn primary" data-ok>저장</button></div></div>`);
+  bg.querySelector('[data-ok]').onclick = () => {
+    const per = Math.max(10, Math.min(500, Math.round(+bg.querySelector('#h-per').value) || state.xpPer));
+    const lv = Math.max(1, Math.min(99, Math.round(+bg.querySelector('#h-lv').value) || 1));
+    snapshot('히어로 레벨');
+    const into = (s.xp||0) % state.xpPer;
+    const lvChanged = lv !== lvOf(s.xp);
+    state.xpPer = per;
+    s.xp = (lv - 1) * per + (lvChanged ? 0 : Math.min(into, per - 1));
+    save(); closeModal(); render(); toast('히어로 레벨을 저장했어요');
+  };
 }
 
 /* ---------- 놀이 ---------- */
@@ -665,14 +842,20 @@ function hitMon(i){
   const heart = document.querySelector(`[data-heart="${i}"][data-k="${m.hp}"]`);
   sparks(heart, ['#ff4d6d','#ffc928','#fff']);
   if (m.hp <= 0){
-    m.hp = HP_MAX; m.kills++; s.stickers += 3; s.owed += 3; save();
+    m.hp = HP_MAX; m.kills++; s.stickers += 3; s.owed += 3;
+    const up = gainXP(s, XP_HIT + XP_KILL); save();
     SFX.zap(); setTimeout(()=>SFX.boom(), 200);
+    heroAttack(i, XP_HIT + XP_KILL);
     anim(heart, 'hit'); heart.classList.add('gone');
     const art = document.querySelector(`#mon${i} svg`); anim(art, 'boom');
-    setTimeout(()=>{ render(); anim(document.querySelector(`#mon${i} svg`), 'respawn', 800); celebrateMon(i); }, 900);
+    setTimeout(()=>{ render(); anim(document.querySelector(`#mon${i} svg`), 'respawn', 800); celebrateMon(i);
+      if (up.after > up.before) afterClose = () => setTimeout(()=>levelUp(up.before, up.after), 250); }, 900);
     return;
   }
+  const up = gainXP(s, XP_HIT);
   save(); SFX.zap(); render();
+  heroAttack(i, XP_HIT);
+  if (up.after > up.before) setTimeout(()=>levelUp(up.before, up.after), 800);
   anim(document.querySelector(`[data-heart="${i}"][data-k="${m.hp}"]`), 'hit', 600);
   const art = document.querySelector(`#mon${i} svg`); anim(art, 'shake', 600); anim(art.parentElement, 'flash', 600);
   toast(['퍽! 몬스터가 휘청!','실수 발견! 공격 성공!','몬스터 체력이 줄었어요!'][m.hp%3]);
@@ -701,14 +884,18 @@ function celebrateMon(i){
 }
 
 /* ---------- 모달 ---------- */
+let afterClose = null;  // 창을 닫은 뒤 이어서 보여 줄 것 (예: 격파 축하 뒤 레벨업)
 function modal(html, onReady){
-  closeModal();
+  document.querySelectorAll('.modal-bg').forEach(m=>m.remove());
   const bg = document.createElement('div'); bg.className='modal-bg'; bg.innerHTML = `<div class="modal">${html}</div>`;
   bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-close]')) closeModal(); });
   document.body.appendChild(bg); onReady && onReady(bg);
   return bg;
 }
-function closeModal(){ document.querySelectorAll('.modal-bg').forEach(m=>m.remove()); }
+function closeModal(){
+  document.querySelectorAll('.modal-bg').forEach(m=>m.remove());
+  if (afterClose){ const f = afterClose; afterClose = null; f(); }
+}
 
 function studentForm(st){
   let pick = st ? st.car : 1;
@@ -793,6 +980,7 @@ app.addEventListener('click', e => {
     case 'daily': state.daily = !state.daily; save(); render(); break;
     case 'sound': state.sound = !state.sound; save(); render(); break;
     case 'pin': setPin(); break;
+    case 'hero': heroForm(); break;
     case 'backup': {
       const data = JSON.stringify({...state, undo:[]}, null, 1);
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
