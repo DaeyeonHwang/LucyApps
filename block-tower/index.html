@@ -80,7 +80,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
 .floors output{min-width:44px;text-align:center;color:var(--blue-dark)}
 .shake{animation:shake .35s linear 1}
 @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-1deg)}40%{transform:translateX(6px) rotate(1deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
-.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35}
 .finale h2{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
 .sticker{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
 .sticker:nth-child(2){animation-delay:.12s}.sticker:nth-child(3){animation-delay:.24s}
@@ -184,6 +184,44 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
 .bigbat i{display:block;height:100%;border-radius:7px;background:var(--good);transition:width .3s}
 .sheet.ring h3{color:var(--blue);font-size:40px}
 
+/* ---------- 차분한 꾸밈 (2026-11-29, MotionSites 기법 중 조용한 것만) ----------
+   주의가 쉽게 흩어지는 학생이라 라운드 중에는 계속 움직이는 것을 두지 않는다. 움직임은 층 완성·타워 완성 순간에만 짧게 */
+body{background-color:#e6eeff;background-image:
+  radial-gradient(ellipse 60% 40% at 15% 0%,#fff 0,transparent 70%),radial-gradient(ellipse 50% 35% at 90% 10%,#f6f9ff 0,transparent 70%),
+  linear-gradient(rgba(201,216,255,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(201,216,255,.55) 1px,transparent 1px);
+  background-size:auto,auto,28px 28px,28px 28px}
+/* 집중 모드: 타이머가 도는 동안 타워와 지금 라운드만 또렷하게, 나머지는 흐리게 */
+header,.modes-info,.rule,.charge,.tower-panel{transition:opacity .6s,filter .6s}
+body.focus header,body.focus .modes-info,body.focus .rule,body.focus .charge{opacity:.28;filter:saturate(.35)}
+body.focus #stage{box-shadow:0 0 0 4px var(--blue),0 18px 40px rgba(47,107,255,.18);border-color:var(--blue)}
+.focus-tag{display:none;font-family:var(--display);font-size:16px;color:#fff;background:var(--blue);padding:3px 12px;border-radius:999px}
+body.focus .focus-tag{display:inline-block}
+/* 타워 뒤 큰 층 번호 */
+.tower-panel{position:relative;overflow:hidden;container-type:inline-size}
+.tower-panel > *{position:relative;z-index:1}
+.tower-panel > .floor-ghost{position:absolute;z-index:0;left:0;right:0;top:56px;text-align:center;font-family:var(--display);font-size:min(230px,62cqw);line-height:1;color:var(--blue);opacity:.08;pointer-events:none;user-select:none}
+/* 층 완성 도장 (1.6초) */
+.tower-panel > .stamp{position:absolute;z-index:3;left:50%;top:38%;font-family:var(--display);font-size:clamp(34px,9cqw,56px);color:#fff;background:var(--good);padding:6px 22px;border-radius:18px;
+  box-shadow:0 6px 0 #13824F;white-space:nowrap;pointer-events:none;animation:stamp 1.6s cubic-bezier(.22,.8,.3,1) forwards}
+@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6) rotate(-8deg);filter:blur(8px)}18%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg);filter:none}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) rotate(-4deg)}}
+/* 타워 완성 장면 (수업 마지막에만) */
+.big-scene{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:var(--blue);
+  clip-path:inset(100% 0 0 0);animation:bsIn .6s cubic-bezier(.65,0,.35,1) forwards}
+.big-scene.out{animation:bsOut .5s ease-in forwards;clip-path:inset(0)}
+@keyframes bsIn{to{clip-path:inset(0)}}
+@keyframes bsOut{to{opacity:0}}
+.big-scene .bs-word{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);text-align:center;font-family:var(--display);line-height:1;color:rgba(255,255,255,.95);white-space:nowrap;animation:bsWord .9s cubic-bezier(.22,.8,.3,1) .3s both}
+@keyframes bsWord{from{opacity:0;filter:blur(14px);transform:translateY(-40%) scale(1.08)}}
+.big-scene .bs-tower{position:relative;height:min(62vh,520px);aspect-ratio:320/520;animation:bsRise 1.4s cubic-bezier(.2,.8,.25,1) .45s both}
+.big-scene .bs-tower svg{width:100%;height:100%;overflow:visible}
+@keyframes bsRise{from{transform:translateY(70vh)}to{transform:none}}
+.big-scene .bs-msg{position:absolute;bottom:9vh;left:0;right:0;text-align:center;color:#fff;font-family:var(--display);font-size:clamp(26px,5vw,42px);animation:bsUp .8s cubic-bezier(.22,.8,.3,1) 1.4s both}
+.big-scene .bs-tap{position:absolute;bottom:4vh;left:0;right:0;text-align:center;color:rgba(255,255,255,.85);font-size:15px;animation:bsUp .6s ease 2.2s both}
+@keyframes bsUp{from{opacity:0;transform:translateY(16px);filter:blur(6px)}}
+/* 처음 열 때 한 번만: 위에서부터 차례로 떠오르기 */
+.rise-in{animation:riseIn .8s cubic-bezier(.22,.8,.3,1) both}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px);filter:blur(6px)}}
+
 @media (max-width:880px){main{grid-template-columns:1fr}#tower{max-width:270px}}
 @media (max-width:560px){
   .modes-info{grid-template-columns:1fr}
@@ -221,6 +259,8 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
 
   <main>
     <section class="panel tower-panel" aria-label="오늘 쌓는 타워">
+      <div class="floor-ghost" id="floorGhost" aria-hidden="true"></div>
+      <span class="focus-tag">집중 시간</span>
       <h2 id="towerTitle">오늘의 타워</h2>
       <div class="floors" id="floors"></div>
       <svg id="tower" viewBox="0 0 320 520" role="img" aria-label="미션마다 블록이 쌓이는 타워"></svg>
@@ -309,6 +349,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
       <path d="M${x+13} ${y+22}q7 6 14 0" fill="none" stroke="#1E2A4A" stroke-width="2.5" stroke-linecap="round"/></g>`;
   }
   function renderTower(){
+    $('floorGhost').textContent=S.crashed?'':`${S.finished?N():S.cur+1}F`;
     $('tower').setAttribute('viewBox',`0 0 320 ${BASE()+92}`);
     let s=`<rect x="10" y="${FY(-1)+4}" width="300" height="22" rx="8" fill="#9BB5F0"/><rect x="10" y="${FY(-1)+4}" width="300" height="8" rx="4" fill="#3DCB7A"/>`;
     if(S.crashed){ // 무너뜨린 뒤 다시 열었을 때: 땅과 친구만
@@ -419,9 +460,36 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
     $('resetBox').innerHTML=ask?`<div class="reset-ask"><span>오늘 기록을 지울까요?</span><button class="yes" data-act="doreset">지우기</button><button data-act="noreset">아니요</button></div>`
       :`<button class="reset" data-act="askreset">새 수업 시작</button>`;
   }
-  function all(){renderTower();renderFloors();renderStage();renderCharge();renderBuddies();save();anim={drop:null,pass:null}}
+  function all(){
+    const passed=anim.pass;
+    renderTower();renderFloors();renderStage();renderCharge();renderBuddies();focusMode();save();anim={drop:null,pass:null};
+    if(passed!=null)stamp(`${passed+1}층 완성!`);
+  }
 
   const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 집중 모드: 타이머가 도는 동안 나머지를 흐리게 (2026-11-29) */
+  function focusMode(){document.body.classList.toggle('focus',!!S.timer.running&&!S.finished)}
+  /* 층 완성 도장: 타워 위에 1.6초 */
+  function stamp(text){
+    if(calm())return;
+    const p=$('tower').closest('.panel'),el=document.createElement('div');
+    el.className='stamp';el.textContent=text;p.appendChild(el);setTimeout(()=>el.remove(),1700);
+  }
+  /* 타워 완성 장면: 수업 마지막에만. 누르거나 3.2초 뒤 닫힘 (그 뒤 스티커·와장창 화면이 그대로 있음) */
+  function towerScene(){
+    if(calm())return;
+    const passed=S.rounds.filter(r=>r.result==='pass').length;
+    const el=document.createElement('div');el.className='big-scene';el.setAttribute('role','status');
+    const word='COMPLETE!';
+    el.innerHTML=`<div class="bs-word" style="font-size:min(30vw,calc(94vw / ${(word.length*.58).toFixed(2)}))" aria-hidden="true">${word}</div>
+      <div class="bs-tower"><svg viewBox="${$('tower').getAttribute('viewBox')}" aria-hidden="true">${$('tower').innerHTML}</svg></div>
+      <div class="bs-msg">${N()}층 타워 완성!${passed<N()?` (${passed}층 성공)`:''}</div><div class="bs-tap">눌러서 계속</div>`;
+    el.querySelectorAll('.hop,.drop,.flash').forEach(g=>g.classList.remove('hop','drop','flash'));
+    document.body.appendChild(el);
+    let fin=false;const finish=()=>{if(fin)return;fin=true;el.classList.add('out');setTimeout(()=>el.remove(),450)};
+    el.onclick=finish;setTimeout(finish,3200);
+  }
 
   /* 축하: 작은 블록 색종이 */
   function confetti(){
@@ -499,7 +567,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
       const frac=tm.left/tm.total,lit=Math.ceil(frac*10-1e-9);
       const bar=$('tbar');if(bar){bar.classList.toggle('last',frac>0&&frac<=.2);[...bar.children].forEach((b,i)=>b.classList.toggle('gone',i>=lit))}
       const c=$('clock');if(c)c.textContent=fmt(tm.left);
-      if(tm.left<=0){tm.running=false;clearInterval(iv);unwake();tone([523,659,784,1047,784,1047],'square',.13);save();renderStage();renderTower()}
+      if(tm.left<=0){tm.running=false;clearInterval(iv);unwake();tone([523,659,784,1047,784,1047],'square',.13);save();renderStage();renderTower();focusMode()}
     },250);
   }
   function setMinutes(m){
@@ -555,7 +623,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
       case 'skip':r.result='fail';r.again=false;break;
       case 'next':
         if(S.cur<LI()){S.cur++;setMinutes(S.rounds[S.cur].minutes)}
-        else{S.finished=true;tone([523,659,784,1047,784,1047,1319,1568],'square',.12);setTimeout(confetti,60)}
+        else{S.finished=true;tone([523,659,784,1047,784,1047,1319,1568],'square',.12);all();towerScene();setTimeout(confetti,700);return}
         break;
       case 'fless':if(N()>Math.max(MINF,S.cur+1))S.rounds.pop();break;
       case 'fmore':if(N()<MAXF)S.rounds.push(newRound(N()));break;
@@ -577,6 +645,10 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
   document.addEventListener('input',e=>{if(e.target.id==='mission'){S.rounds[S.cur].mission=e.target.value;save()}});
 
   renderReset(false);all();
+  /* 처음 열 때 한 번만 위에서부터 차례로 떠오르기 */
+  if(!calm())[...document.querySelectorAll('header, .modes-info, .rule, main > .panel, .charge')].forEach((el,i)=>{el.style.animationDelay=(i*.08)+'s';el.classList.add('rise-in');el.addEventListener('animationend',()=>el.classList.remove('rise-in'),{once:true})});
+  /* 안전장치: 애니메이션이 멈춰 있어도 2초 뒤에는 꼭 보이게 */
+  setTimeout(()=>document.querySelectorAll('.rise-in').forEach(el=>el.classList.remove('rise-in')),2000);
 })();
 </script>
 
