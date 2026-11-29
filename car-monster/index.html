@@ -246,6 +246,58 @@ body.teacher{background-color:#fff6e6}
   .heart{width:30px;height:28px}
   .go{margin-left:0}
 }
+
+/* ---------- 트랙과 행진 (2026-11-29, MotionSites 기법 중 가벼운 것만) ----------
+   자동차 레이스: 완주한 적 있는 자동차가 트랙을 계속 달린다. 몬스터 배틀: 히어로 뒤로 격파한 몬스터들이 줄지어 행진한다 */
+.strip{position:relative;height:104px;border-radius:18px;overflow:hidden;margin:0 0 14px;border:3px solid var(--navy);container-type:inline-size;box-shadow:var(--shadow)}
+.strip.track{background:linear-gradient(180deg,#46505f,#363d4a 55%,#2e3440)}
+.strip.track::before,.strip.track::after{content:"";position:absolute;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#e8323c 0 22px,#fff 22px 44px);animation:curb 1.6s linear infinite}
+.strip.track::before{top:0}.strip.track::after{bottom:0}
+.strip .lane{position:absolute;left:0;right:0;top:calc(50% - 2px);height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 30px,transparent 30px 64px);animation:lane 1.2s linear infinite}
+@keyframes lane{to{background-position:-64px 0}}
+@keyframes curb{to{background-position:-44px 0}}
+.strip .finish{position:absolute;right:26px;top:9px;bottom:9px;width:20px;background:conic-gradient(#fff 25%,#16233f 0 50%,#fff 0 75%,#16233f 0) 0 0/10px 10px;opacity:.9}
+.strip .runner{position:absolute;left:0;width:120px;height:67px;will-change:transform;animation:race var(--d) linear var(--dl) infinite}
+.strip .runner img{width:100%;height:100%;object-fit:contain;display:block;animation:rumble .35s ease-in-out infinite alternate}
+.strip .runner b{position:absolute;right:6px;top:-2px;font-family:"Black Han Sans";font-weight:400;font-size:13px;color:#fff;background:var(--red);border-radius:999px;padding:0 7px}
+@keyframes race{from{transform:translateX(-140px)}to{transform:translateX(calc(100cqw + 20px))}}
+@keyframes rumble{to{transform:translateY(-2px)}}
+.strip .label{position:absolute;left:12px;top:14px;z-index:2;color:#fff;font-size:14px;background:rgba(0,0,0,.35);padding:2px 10px;border-radius:999px}
+.strip .empty{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.85);font-size:18px;z-index:1}
+.strip.parade{background:linear-gradient(180deg,#2c2257 0%,#4a2f7a 62%,#5c3a2a 62.5%,#3f2818 100%)}
+.strip.parade .stars{position:absolute;inset:0 0 40% 0;background:radial-gradient(1.5px 1.5px at 12% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 38% 18%,#fff,transparent),radial-gradient(2px 2px at 64% 40%,#ffe873,transparent),radial-gradient(1.5px 1.5px at 86% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 74% 60%,#fff,transparent);opacity:.8}
+.strip .march{position:absolute;left:0;bottom:6px;display:flex;align-items:flex-end;gap:4px;will-change:transform;animation:march var(--d) linear infinite}
+.strip .march > div{animation:hop .5s ease-in-out infinite alternate}
+.strip .march > div:nth-child(2n){animation-delay:-.25s}
+.strip .march svg{display:block}
+.strip .march .hero{width:62px;height:70px}
+.strip .march .mini{width:54px;height:54px}
+@keyframes march{from{transform:translateX(-100%)}to{transform:translateX(100cqw)}}
+@keyframes hop{to{transform:translateY(-6px)}}
+
+/* 완주·격파 장면: 화면 전체가 덮이고 큰 영어 단어 앞으로 자동차가 달려오거나 몬스터가 쓰러진다 */
+.big-scene{position:fixed;inset:0;z-index:70;display:grid;place-items:center;overflow:hidden;background:var(--sc);cursor:pointer;
+  clip-path:inset(0 0 0 100%);animation:bsIn .6s cubic-bezier(.65,0,.35,1) forwards}
+.big-scene.out{animation:bsOut .5s ease-in forwards;clip-path:inset(0)}
+@keyframes bsIn{to{clip-path:inset(0)}}
+@keyframes bsOut{to{opacity:0}}
+.big-scene .bs-word{position:absolute;left:0;right:0;top:50%;transform:translateY(-60%);text-align:center;font-family:"Black Han Sans","Jua",sans-serif;line-height:1;color:rgba(255,255,255,.95);white-space:nowrap;
+  animation:bsWord .9s cubic-bezier(.22,.8,.3,1) .3s both}
+@keyframes bsWord{from{opacity:0;filter:blur(14px);transform:translateY(-50%) scale(1.1)}}
+.big-scene .bs-lines{position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 46px,rgba(255,255,255,.18) 46px 50px);animation:bsLines .35s linear infinite;opacity:.8}
+@keyframes bsLines{to{background-position:-200px 0}}
+.big-scene .bs-car{position:relative;width:min(70vw,620px);animation:bsDrive 1.9s cubic-bezier(.2,.75,.25,1) .35s both}
+.big-scene .bs-car img{width:100%;display:block}
+@keyframes bsDrive{0%{transform:translateX(-110vw) skewX(-8deg)}70%{transform:translateX(2vw) skewX(3deg)}100%{transform:translateX(0)}}
+.big-scene .bs-mon{position:relative;width:min(42vw,300px);aspect-ratio:1;animation:bsMon 1.6s ease-in .35s both}
+.big-scene .bs-mon svg{width:100%;height:100%}
+@keyframes bsMon{0%{transform:scale(.6)}20%{transform:scale(1.1) rotate(-6deg)}35%{transform:scale(1) rotate(6deg)}50%{transform:rotate(-4deg)}70%{transform:rotate(0);filter:none}100%{transform:translateY(30px) rotate(-80deg) scale(.7);filter:grayscale(1) brightness(1.4);opacity:.25}}
+.big-scene .bs-slash{position:absolute;width:min(60vw,440px);aspect-ratio:1;animation:bsSlash .5s ease-out .75s both}
+@keyframes bsSlash{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.big-scene .bs-msg{position:absolute;bottom:20vh;left:0;right:0;text-align:center;color:#fff;font-size:clamp(28px,5.6vw,50px);text-shadow:0 3px 0 rgba(0,0,0,.2);animation:bsUp .8s cubic-bezier(.22,.8,.3,1) 1.2s both}
+.big-scene .bs-tap{position:absolute;bottom:14vh;left:0;right:0;text-align:center;color:rgba(255,255,255,.85);font-size:16px;animation:bsUp .6s ease 2.2s both}
+@keyframes bsUp{from{opacity:0;transform:translateY(16px);filter:blur(6px)}}
+@media (prefers-reduced-motion:reduce){.strip *,.strip::before,.strip::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -499,64 +551,76 @@ const FUEL_MAX = 4, HP_MAX = 4;
 
 /* ---------- 히어로 (몬스터 배틀의 주인공) ----------
    2026-11-28: 아이가 그린 그림을 캐릭터로 만들 예정. 그림이 오기 전까지 임시 캐릭터를 쓴다.
-   캐릭터를 바꿀 때는 heroSvg(tier)만 새 그림으로 바꾸면 된다 (tier 0~4 = Lv1, 10, 20, 30, 40). */
+   캐릭터를 바꿀 때는 heroSvg(tier)만 새 그림으로 바꾸면 된다 (tier 0~8 = Lv1, 5, 10, 15, 20, 25, 30, 35, 40).
+   2026-11-29 대연님 요청: 10레벨마다였던 장비를 5레벨마다로 나눴다. 레벨마다 장비가 하나씩 늘고,
+   Lv10·20·30·40의 모습은 예전과 같다 (예전 기록의 히어로 모습이 갑자기 바뀌지 않게) */
 const XP_HIT = 30, XP_KILL = 40;           // 공격 성공 +30, 격파 보너스 +40
 const TIERS = [
-  {lv:1,  title:'새싹 용사',   gear:'맨손'},
-  {lv:10, title:'나무칼 용사', gear:'나무 칼·방패'},
-  {lv:20, title:'망토 기사',   gear:'투구·망토'},
-  {lv:30, title:'빛의 기사',   gear:'빛나는 검·갑옷'},
-  {lv:40, title:'전설의 영웅', gear:'날개·황금 오라'},
+  {lv:1,  title:'새싹 용사',     gear:'맨손'},
+  {lv:5,  title:'나무칼 용사',   gear:'나무 칼'},
+  {lv:10, title:'방패 용사',     gear:'나무 방패'},
+  {lv:15, title:'투구 전사',     gear:'철 투구'},
+  {lv:20, title:'망토 기사',     gear:'빨간 망토·깃털'},
+  {lv:25, title:'빛검 기사',     gear:'빛나는 검'},
+  {lv:30, title:'빛의 기사',     gear:'기사 갑옷·방패'},
+  {lv:35, title:'황금 기사',     gear:'황금 갑옷·왕관'},
+  {lv:40, title:'전설의 영웅',   gear:'날개·황금 오라'},
 ];
 const lvOf = xp => Math.min(99, 1 + Math.floor((xp||0) / state.xpPer));
-const tierOf = lv => lv >= 40 ? 4 : lv >= 30 ? 3 : lv >= 20 ? 2 : lv >= 10 ? 1 : 0;
+const tierOf = lv => { let t = 0; TIERS.forEach((x, i) => { if (lv >= x.lv) t = i; }); return t; };
 function heroSvg(t){
-  const metal = t >= 4 ? ['#fff6c2','#ffcc33','#a86f00'] : ['#ffffff','#c3ccdb','#76819a'];
+  /* 단계별로 붙는 장비 (t: 0~8) */
+  const gold = t >= 7, armor = t >= 6, wings = t >= 8;
+  const swordKind = t < 1 ? 0 : t < 5 ? 1 : 2;          // 0 없음, 1 나무 칼, 2 빛나는 검
+  const shieldKind = t < 2 ? 0 : t < 6 ? 1 : 2;         // 0 없음, 1 나무 방패, 2 기사 방패
+  const helmKind = t < 3 ? 0 : t < 6 ? 1 : 2;           // 0 머리카락, 1 철 투구, 2 기사 투구
+  const cape = t >= 4, plume = t >= 4 && t < 6;
+  const metal = gold ? ['#fff6c2','#ffcc33','#a86f00'] : ['#ffffff','#c3ccdb','#76819a'];
   const line = '#2a1f3d';
-  const sleeve = t >= 3 ? `url(#ha${t})` : '#ff8a1f';
-  const sword = t < 1 ? '' : t < 3
+  const sleeve = armor ? `url(#ha${t})` : '#ff8a1f';
+  const sword = !swordKind ? '' : swordKind === 1
     ? `<g transform="translate(112 118) rotate(28)">
         <rect x="-5" y="-58" width="10" height="50" rx="4" fill="#d39a5a" stroke="#6b3e12" stroke-width="2.5"/>
         <path d="M-2 -52 V-14" stroke="#f0c48c" stroke-width="2" stroke-linecap="round"/>
         <rect x="-13" y="-11" width="26" height="7" rx="3" fill="#8a5a2a" stroke="#4a2c10" stroke-width="2"/>
         <rect x="-4" y="-5" width="8" height="15" rx="3" fill="#6b3e12"/></g>`
     : `<g transform="translate(112 118) rotate(28)">
-        <path d="M-7 -8 L-6 -${t>=4?78:70} L0 -${t>=4?88:80} L6 -${t>=4?78:70} L7 -8 Z" fill="${t>=4?'#fff3a0':'#9fe8ff'}" opacity=".55" filter="url(#hb${t})"/>
-        <path d="M-5 -8 L-5 -${t>=4?76:68} L0 -${t>=4?84:76} L5 -${t>=4?76:68} L5 -8 Z" fill="${t>=4?'#ffe873':'#c8f3ff'}" stroke="${t>=4?'#a86f00':'#2a7fa8'}" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M0 -12 V-${t>=4?74:66}" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <path d="M-7 -8 L-6 -${wings?78:70} L0 -${wings?88:80} L6 -${wings?78:70} L7 -8 Z" fill="${gold?'#fff3a0':'#9fe8ff'}" opacity=".55" filter="url(#hb${t})"/>
+        <path d="M-5 -8 L-5 -${wings?76:68} L0 -${wings?84:76} L5 -${wings?76:68} L5 -8 Z" fill="${gold?'#ffe873':'#c8f3ff'}" stroke="${gold?'#a86f00':'#2a7fa8'}" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M0 -12 V-${wings?74:66}" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
         <path d="M-16 -12 Q0 -4 16 -12 L14 -6 Q0 2 -14 -6 Z" fill="url(#ha${t})" stroke="${line}" stroke-width="2"/>
-        <rect x="-4" y="-6" width="8" height="15" rx="3" fill="#3a2a5a"/><circle cx="0" cy="12" r="4.5" fill="${t>=4?'#e8323c':'#2b6cf0'}" stroke="${line}" stroke-width="1.5"/></g>`;
-  const shield = t < 1 ? '' : t < 3
+        <rect x="-4" y="-6" width="8" height="15" rx="3" fill="#3a2a5a"/><circle cx="0" cy="12" r="4.5" fill="${gold?'#e8323c':'#2b6cf0'}" stroke="${line}" stroke-width="1.5"/></g>`;
+  const shield = !shieldKind ? '' : shieldKind === 1
     ? `<g transform="translate(48 120)"><circle r="19" fill="#d39a5a" stroke="#6b3e12" stroke-width="3"/>
         <path d="M-17 -6 H17 M-17 6 H17" stroke="#8a5a2a" stroke-width="2"/><circle r="5" fill="#9aa3b3" stroke="#4a4f5c" stroke-width="2"/></g>`
     : `<g transform="translate(48 120)"><path d="M-19 -20 H19 V0 Q19 18 0 26 Q-19 18 -19 0 Z" fill="url(#ha${t})" stroke="${line}" stroke-width="2.8" stroke-linejoin="round"/>
-        <path d="M-13 -14 H13 V0 Q13 13 0 19 Q-13 13 -13 0 Z" fill="${t>=4?'#e8323c':'#2b6cf0'}" opacity=".9"/>
+        <path d="M-13 -14 H13 V0 Q13 13 0 19 Q-13 13 -13 0 Z" fill="${gold?'#e8323c':'#2b6cf0'}" opacity=".9"/>
         <path d="M0 -10 L3 -3 L10 -3 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-10 -3 L-3 -3 Z" fill="#ffe873" stroke="${line}" stroke-width="1.2"/></g>`;
-  const helmet = t < 2 ? `<path d="M53 54 Q50 26 74 24 L71 14 L83 23 L90 12 L95 26 Q110 30 107 54 Q99 40 80 41 Q63 40 53 54 Z" fill="#4a2c17" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/>`
-    : `<path d="M51 58 Q50 22 80 22 Q110 22 109 58 L101 58 Q100 40 80 40 Q60 40 59 58 Z" fill="${t>=3?`url(#ha${t})`:'#9aa3b3'}" stroke="${line}" stroke-width="2.8" stroke-linejoin="round"/>
-       <path d="M58 40 Q80 32 102 40" stroke="${t>=3?'#fff':'#c9d0dc'}" stroke-width="2" fill="none" opacity=".8"/>
-       ${t===2 ? `<path d="M80 22 Q76 6 92 2 Q86 12 96 10 Q86 22 80 22 Z" fill="#e8323c" stroke="#8a1520" stroke-width="2"/>` : ''}
-       ${t===3 ? `<circle cx="80" cy="33" r="5" fill="#2b6cf0" stroke="${line}" stroke-width="1.8"/><circle cx="78.5" cy="31.5" r="1.5" fill="#fff"/>` : ''}
-       ${t>=4 ? `<path d="M52 40 Q38 30 36 14 Q46 26 56 30 Z M108 40 Q122 30 124 14 Q114 26 104 30 Z" fill="#fff6c2" stroke="#a86f00" stroke-width="2"/>
-                 <path d="M68 24 L72 10 L80 20 L88 10 L92 24 Z" fill="#ffcc33" stroke="#a86f00" stroke-width="2" stroke-linejoin="round"/>
+  const helmet = !helmKind ? `<path d="M53 54 Q50 26 74 24 L71 14 L83 23 L90 12 L95 26 Q110 30 107 54 Q99 40 80 41 Q63 40 53 54 Z" fill="#4a2c17" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/>`
+    : `<path d="M51 58 Q50 22 80 22 Q110 22 109 58 L101 58 Q100 40 80 40 Q60 40 59 58 Z" fill="${helmKind===2?`url(#ha${t})`:'#9aa3b3'}" stroke="${line}" stroke-width="2.8" stroke-linejoin="round"/>
+       <path d="M58 40 Q80 32 102 40" stroke="${helmKind===2?'#fff':'#c9d0dc'}" stroke-width="2" fill="none" opacity=".8"/>
+       ${plume ? `<path d="M80 22 Q76 6 92 2 Q86 12 96 10 Q86 22 80 22 Z" fill="#e8323c" stroke="#8a1520" stroke-width="2"/>` : ''}
+       ${helmKind===2 && !gold ? `<circle cx="80" cy="33" r="5" fill="#2b6cf0" stroke="${line}" stroke-width="1.8"/><circle cx="78.5" cy="31.5" r="1.5" fill="#fff"/>` : ''}
+       ${wings ? `<path d="M52 40 Q38 30 36 14 Q46 26 56 30 Z M108 40 Q122 30 124 14 Q114 26 104 30 Z" fill="#fff6c2" stroke="#a86f00" stroke-width="2"/>` : ''}
+       ${gold ? `<path d="M68 24 L72 10 L80 20 L88 10 L92 24 Z" fill="#ffcc33" stroke="#a86f00" stroke-width="2" stroke-linejoin="round"/>
                  <circle cx="80" cy="33" r="5.5" fill="#e8323c" stroke="${line}" stroke-width="1.8"/><circle cx="78.5" cy="31.5" r="1.5" fill="#fff"/>` : ''}`;
   return `<svg viewBox="0 0 160 180" class="hero-svg"><defs>
       <linearGradient id="ha${t}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${metal[0]}"/><stop offset=".5" stop-color="${metal[1]}"/><stop offset="1" stop-color="${metal[2]}"/></linearGradient>
       <radialGradient id="hr${t}"><stop offset="0" stop-color="#fff6a8" stop-opacity=".95"/><stop offset=".55" stop-color="#ffcc33" stop-opacity=".35"/><stop offset="1" stop-color="#ffcc33" stop-opacity="0"/></radialGradient>
       <filter id="hb${t}" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4"/></filter></defs>
     <ellipse cx="80" cy="166" rx="40" ry="7" fill="#000" opacity=".22"/>
-    ${t>=4 ? `<circle cx="80" cy="96" r="80" fill="url(#hr${t})"/>
+    ${wings ? `<circle cx="80" cy="96" r="80" fill="url(#hr${t})"/>
       <g fill="#fff6a8"><path d="M22 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M140 70 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/><path d="M30 140 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>
       <g fill="#fffdf2" stroke="#d9a520" stroke-width="2.2" stroke-linejoin="round">
         <path d="M64 92 C44 66 22 52 6 62 C18 68 10 80 24 84 C12 92 22 104 36 100 C32 112 48 116 60 106 Z"/>
         <path d="M96 92 C116 66 138 52 154 62 C142 68 150 80 136 84 C148 92 138 104 124 100 C128 112 112 116 100 106 Z"/></g>` : ''}
-    ${t>=2 ? `<path d="M60 84 L100 84 L114 154 Q80 162 46 154 Z" fill="${t>=4?'#7a3fd6':'#e8323c'}" stroke="${t>=4?'#3b1773':'#8a1520'}" stroke-width="2.5" stroke-linejoin="round"/>
-      ${t>=4?`<path d="M47 152 Q80 160 113 152" stroke="#ffcc33" stroke-width="4" fill="none"/>`:''}` : ''}
-    <rect x="65" y="126" width="13" height="30" rx="5" fill="${t>=3?`url(#ha${t})`:'#2b4c9a'}" stroke="${line}" stroke-width="2.2"/>
-    <rect x="82" y="126" width="13" height="30" rx="5" fill="${t>=3?`url(#ha${t})`:'#2b4c9a'}" stroke="${line}" stroke-width="2.2"/>
+    ${cape ? `<path d="M60 84 L100 84 L114 154 Q80 162 46 154 Z" fill="${gold?'#7a3fd6':'#e8323c'}" stroke="${gold?'#3b1773':'#8a1520'}" stroke-width="2.5" stroke-linejoin="round"/>
+      ${gold?`<path d="M47 152 Q80 160 113 152" stroke="#ffcc33" stroke-width="4" fill="none"/>`:''}` : ''}
+    <rect x="65" y="126" width="13" height="30" rx="5" fill="${armor?`url(#ha${t})`:'#2b4c9a'}" stroke="${line}" stroke-width="2.2"/>
+    <rect x="82" y="126" width="13" height="30" rx="5" fill="${armor?`url(#ha${t})`:'#2b4c9a'}" stroke="${line}" stroke-width="2.2"/>
     <ellipse cx="70" cy="158" rx="11" ry="6.5" fill="#5a3a1a" stroke="${line}" stroke-width="2"/><ellipse cx="90" cy="158" rx="11" ry="6.5" fill="#5a3a1a" stroke="${line}" stroke-width="2"/>
-    <rect x="57" y="82" width="46" height="50" rx="15" fill="${t>=3?`url(#ha${t})`:'#ff8a1f'}" stroke="${line}" stroke-width="2.6"/>
-    ${t>=3 ? `<circle cx="80" cy="102" r="9" fill="${t>=4?'#e8323c':'#2b6cf0'}" stroke="${line}" stroke-width="2"/><path d="M80 96 l2 4 4.5 .5 -3.3 3 1 4.5 -4.2 -2.4 -4.2 2.4 1 -4.5 -3.3 -3 4.5 -.5z" fill="#ffe873"/>
+    <rect x="57" y="82" width="46" height="50" rx="15" fill="${armor?`url(#ha${t})`:'#ff8a1f'}" stroke="${line}" stroke-width="2.6"/>
+    ${armor ? `<circle cx="80" cy="102" r="9" fill="${gold?'#e8323c':'#2b6cf0'}" stroke="${line}" stroke-width="2"/><path d="M80 96 l2 4 4.5 .5 -3.3 3 1 4.5 -4.2 -2.4 -4.2 2.4 1 -4.5 -3.3 -3 4.5 -.5z" fill="#ffe873"/>
              <path d="M58 92 H102" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`
            : `<path d="M80 95 l3 6 6.5 1 -4.7 4.5 1.1 6.5 -5.9 -3.1 -5.9 3.1 1.1 -6.5 -4.7 -4.5 6.5 -1z" fill="#ffe873" stroke="#c96a00" stroke-width="1.2"/>`}
     <rect x="57" y="120" width="46" height="8" rx="3" fill="#5a3a1a"/><rect x="75" y="119" width="10" height="10" rx="2" fill="#ffcc33" stroke="${line}" stroke-width="1.5"/>
@@ -707,6 +771,7 @@ function render(){
   h += `<div class="modes">
     <button class="mode car ${V==='car'?'on':''}" data-view="car">${CARS[s.car].svg()}<span>자동차 레이스</span></button>
     <button class="mode mon ${V==='mon'?'on':''}" data-view="mon">${heroSvg(tierOf(lvOf(s.xp)))}<span>몬스터 배틀</span></button></div>`;
+  h += V === 'car' ? trackStrip(s) : paradeStrip(s);
   if (V === 'car'){
   h += `<section class="board fuel-board">
     <div class="board-head">${FLAG}<h2>FUEL UP FOR <em>SUCCESS!</em></h2>${FLAG}</div><div class="rows">`;
@@ -868,15 +933,61 @@ function healMon(i){
   anim(document.querySelector(`[data-heart="${i}"][data-k="${m.hp-1}"]`), 'heal', 700);
   toast('몬스터가 HP를 되찾았어요. 다음엔 꼭 찾자!');
 }
+/* ---------- 트랙과 행진 (2026-11-29) ----------
+   완주한 적 있는 자동차는 트랙을 계속 달리고(완주 횟수 배지), 격파한 적 있는 몬스터는 히어로 뒤를 따라 행진한다 */
+const trackImg = i => `cars/track/car${i}.webp`;   // 카 몬스터 렌더에서 옅은 바닥 그림자를 걷어 낸 사본 (어두운 트랙 위에서 판이 보이지 않게)
+function trackStrip(s){
+  const done = s.cars.map((c, i) => ({i, laps: c.laps})).filter(x => x.laps > 0);
+  const runners = done.map((x, k) => {
+    const d = 5.5 + ((x.i * 7 + k * 3) % 5) * .7, top = k % 2 ? 50 : 16;
+    return `<div class="runner" style="top:${top}px;--d:${d}s;--dl:-${(k * 1.9).toFixed(1)}s"><img src="${trackImg(x.i)}" alt=""><b>${x.laps}</b></div>`;
+  }).join('');
+  return `<div class="strip track" aria-label="우리 트랙"><div class="lane"></div><div class="finish"></div>
+    ${done.length ? `<span class="label">우리 트랙</span>${runners}` : `<div class="empty">연료 네 칸을 채운 자동차가 여기서 달려요!</div>`}</div>`;
+}
+function paradeStrip(s){
+  const beaten = s.mons.map((m, i) => ({i, kills: m.kills})).filter(x => x.kills > 0);
+  const t = tierOf(lvOf(s.xp));
+  return `<div class="strip parade" aria-label="히어로 행진"><div class="stars"></div>
+    ${beaten.length ? `<span class="label">격파한 몬스터들이 히어로를 따라와요</span>
+      <div class="march" style="--d:${14 + beaten.length * 1.5}s">
+        ${beaten.map(x => `<div class="mini">${MONS[x.i].svg()}</div>`).join('')}
+        <div class="hero">${heroSvg(t)}</div></div>`
+      : `<div class="march" style="--d:12s"><div class="hero">${heroSvg(t)}</div></div><div class="empty">몬스터를 격파하면 히어로 뒤를 따라와요!</div>`}</div>`;
+}
+
+/* 완주·격파 장면: 누르거나 3초가 지나면 원래 축하 창으로 넘어간다. 움직임 줄이기 설정이면 바로 축하 창 */
+const CAR_COLORS = ['#5d6a80', '#2563eb', '#d99a00', '#3f9a1c', '#6b34c9'];
+function bigScene(color, inner, done){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  const el = document.createElement('div');
+  el.className = 'big-scene'; el.style.setProperty('--sc', color); el.setAttribute('role', 'status');
+  el.innerHTML = inner + '<div class="bs-tap">눌러서 계속</div>';
+  document.body.appendChild(el);
+  let fin = false;
+  const finish = () => { if (fin) return; fin = true; el.classList.add('out'); setTimeout(() => { el.remove(); done(); }, 450); };
+  el.onclick = finish; setTimeout(finish, 3000);
+}
+const wordSize = (w, vw = 94) => `font-size:min(30vw, calc(${vw}vw / ${(w.length * .62).toFixed(2)}))`;
 function celebrateCar(i){
   SFX.fanfare(); confetti();
+  bigScene(CAR_COLORS[i] || '#e8323c', `<div class="bs-lines"></div><div class="bs-word" style="${wordSize('FINISH!')}" aria-hidden="true">FINISH!</div>
+    <div class="bs-car"><img src="${trackImg(i)}" alt=""></div><div class="bs-msg">완주! 스티커 1개!</div>`, () => celebrateCarModal(i));
+}
+function celebrateMon(i){
+  SFX.fanfare(); confetti();
+  bigScene('#2c2257', `<div class="bs-word" style="${wordSize('DEFEATED!')}" aria-hidden="true">DEFEATED!</div>
+    <div class="bs-mon">${MONS[i].svg()}</div>
+    <svg class="bs-slash" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 88 Q50 50 92 10" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M8 88 Q50 50 92 10" stroke="#ffd84a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <div class="bs-msg">몬스터 격파! 스티커 3개!</div>`, () => celebrateMonModal(i));
+}
+function celebrateCarModal(i){
   modal(`<div class="celebrate"><h3>연료 가득! 완주!</h3>
     <div class="stage"><div class="zoom">${CARS[i].svg()}</div></div>
     <div class="stickers">⭐</div><p><b>${esc(state.missions[i].name)}</b> 자동차가 결승선을 통과했어요!<br>스티커 1개 획득!</p>
     <div class="m-actions" style="justify-content:center"><button class="btn primary" data-close>또 달리자!</button></div></div>`);
 }
-function celebrateMon(i){
-  SFX.fanfare(); confetti();
+function celebrateMonModal(i){
   modal(`<div class="celebrate"><h3>몬스터 격파!</h3>
     <div class="stage"><div class="dance" style="display:inline-block">${MONS[i].svg().replace('<svg','<svg style="width:130px;height:130px"')}</div></div>
     <div class="stickers">⭐⭐⭐</div><p><b>${esc(state.monsters[i].name)} Monster</b>를 물리쳤어요!<br>스티커 3개 획득!</p>
