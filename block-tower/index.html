@@ -247,7 +247,19 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
 .tc{display:flex;align-items:center;gap:5px;font-family:var(--display);font-size:15px;background:#fff;border:2px solid var(--c);border-radius:9px;padding:2px 9px}
 .tc i{width:12px;height:12px;border-radius:3px;background:var(--c)}
 @media (max-width:560px){.log-list li{grid-template-columns:auto minmax(0,1fr)}.ld,.lt,.lr{grid-column:2}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 블록 친구 앨범: 지난 수업 한 번 = 카드 한 장 */
+.past summary span{font-size:15px;color:var(--blue-dark)}
+.album{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 10px;scroll-snap-type:x mandatory}
+.acard{flex:none;width:150px;scroll-snap-align:start;display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 8px;border-radius:16px;background:#fff;border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.acard.sel{border-color:var(--blue);box-shadow:0 4px 0 var(--blue-dark)}
+.acard svg{width:100px;height:auto;max-height:150px}
+.bubble{position:relative;font-family:var(--display);font-size:14px;line-height:1.25;background:var(--yellow-soft);color:#7A5600;border-radius:10px;padding:4px 8px;text-align:center;margin-bottom:4px}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--yellow-soft);border-bottom:0}
+.adate{font-family:var(--display);font-size:15px}
+.astat{font-size:12px;color:var(--soft)}
+.acard.new{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both;border-color:var(--yellow);box-shadow:0 4px 0 var(--yellow-dark)}
+.album-new{font-family:var(--display);font-size:19px;color:var(--blue-dark);margin:0 0 6px}
+.past-item{padding:8px 0;border-bottom:1px dashed var(--line)}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
 <div class="wrap">
@@ -291,7 +303,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
   <section class="panel log" aria-label="오늘 한 미션">
     <div class="log-head"><h2>오늘 한 미션</h2><span id="logSum"></span></div>
     <ol class="log-list" id="logList"></ol>
-    <details class="past"><summary>지난 수업 기록</summary><div id="pastList"></div></details>
+    <details class="past" id="past"><summary>블록 친구 앨범 <span id="albumTotal"></span></summary><div class="album" id="pastList"></div><div class="album-detail" id="pastDetail"></div></details>
   </section>
 
   <section class="panel charge" aria-label="오늘의 충전 방식">
@@ -581,10 +593,11 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
   function archive(){
     const done=doneRounds();if(!done.length)return;
     const H=loadHistory(),d=new Date();
-    H.push({date:`${d.getMonth()+1}월 ${d.getDate()}일 ${d.toTimeString().slice(0,5)}`,floors:N(),
+    H.push({buddy:S.buddy,date:`${d.getMonth()+1}월 ${d.getDate()}일 ${d.toTimeString().slice(0,5)}`,floors:N(),
       passed:done.filter(x=>x.r.result==='pass').length,blocks:countBlocks(done),
       items:done.map(x=>({f:x.i+1,m:x.r.mission,r:x.r.result,b:MODES.filter(m=>x.r.ok[m.k]).length,u:x.r.used||0}))});
     while(H.length>40)H.shift();
+    justArchived=true;
     try{localStorage.setItem(HKEY,JSON.stringify(H))}catch(e){}
   }
   function renderLog(){
@@ -592,9 +605,39 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
     $('logList').innerHTML=done.length?done.map(({r,i})=>`<li><span class="lf">${i+1}층</span><span class="lm">${esc(r.mission)}</span><span class="ld">${dots(r.ok)}</span><span class="lt">${r.used?fmtUsed(r.used):''}</span><span class="lr ${r.result}">${r.result==='pass'?'완성':'쉬어 감'}${r.retry?' · 다시 도전':''}</span></li>`).join('')
       :'<li class="empty">층을 쌓을 때마다 여기에 하나씩 적혀요</li>';
     $('logSum').textContent=done.length?`${done.length}층 · 블록 ${countBlocks(done)}개`:'';
+    renderAlbum();
+  }
+  /* 블록 친구 앨범 */
+  let justArchived=false,pastSel=-1;
+  function miniTower(h){
+    const rowH=12,H2=h.items.length*rowH;let s='';
+    h.items.forEach((it,i)=>{const y=H2-(i+1)*rowH;MODES.forEach((m,j)=>{s+=`<rect x="${j*11}" y="${y}" width="10" height="10" rx="2.5" fill="${it.r==='pass'?m.c:'#C9D1E0'}" stroke="#1E2A4A" stroke-width="1"/>`})});
+    return {svg:s,w:MODES.length*11-1,h:H2};
+  }
+  function miniBuddy(x,y,color,happy){
+    const b=BUDDIES.find(v=>v.k===color)||BUDDIES[0];
+    return `<rect x="${x+7}" y="${y-4}" width="10" height="5" rx="2" fill="${b.c}" stroke="#1E2A4A" stroke-width="1.6"/><rect x="${x}" y="${y}" width="24" height="22" rx="5" fill="${b.c}" stroke="#1E2A4A" stroke-width="2"/><circle cx="${x+8}" cy="${y+9}" r="2" fill="#1E2A4A"/><circle cx="${x+16}" cy="${y+9}" r="2" fill="#1E2A4A"/>`
+      +(happy?`<path d="M${x+7} ${y+13}q5 6 10 0z" fill="#1E2A4A"/>`:`<path d="M${x+8} ${y+14}q4 3 8 0" fill="none" stroke="#1E2A4A" stroke-width="1.8" stroke-linecap="round"/>`);
+  }
+  function albumCard(h,idx,isNew){
+    const full=h.floors>0&&h.passed===h.floors&&h.items.length===h.floors;
+    const t=miniTower(h),top=34,vh=top+t.h+10,tx=(80-t.w)/2;
+    const st=(cx,cy,r)=>`<path d="M${cx} ${cy-r}L${cx+r*.3} ${cy-r*.3}L${cx+r} ${cy}L${cx+r*.3} ${cy+r*.3}L${cx} ${cy+r}L${cx-r*.3} ${cy+r*.3}L${cx-r} ${cy}L${cx-r*.3} ${cy-r*.3}Z" fill="#FFC93C"/>`;
+    const svg=`<svg viewBox="0 0 80 ${vh}" aria-hidden="true"><g transform="translate(${tx} ${top})">${t.svg}</g>${miniBuddy(28,top-24,h.buddy||S.buddy,full)}${full?st(13,14,6)+st(67,10,4)+st(69,25,3):''}<rect x="8" y="${top+t.h+3}" width="64" height="4" rx="2" fill="#3DCB7A"/></svg>`;
+    const say=full?`${h.floors}층 꼭대기까지 갔어!`:`블록 ${h.blocks}개 모았어!`;
+    return `<button class="acard${isNew?' new':''}${pastSel===idx?' sel':''}" data-past="${idx}" aria-label="${h.date} 수업 카드"><span class="bubble">${say}</span>${svg}<span class="adate">${h.date.replace(/ \d\d:\d\d$/,'')}</span><span class="astat">${h.passed}/${h.floors}층 · 블록 ${h.blocks}개</span></button>`;
+  }
+  function renderAlbum(){
     const H=loadHistory();
-    $('pastList').innerHTML=H.length?H.slice().reverse().map(h=>`<div class="past-item"><b>${h.date}</b> <span>${h.floors}층 중 ${h.passed}층 완성 · 블록 ${h.blocks}개</span><ul>${h.items.map(it=>`<li>${it.f}층 ${esc(it.m)} · 블록 ${it.b}개${it.u?' · '+fmtUsed(it.u):''} · ${it.r==='pass'?'완성':'쉬어 감'}</li>`).join('')}</ul></div>`).join('')
-      :'<p class="note">"새 수업 시작"을 누르면 그날 기록이 여기에 남아요</p>';
+    $('albumTotal').textContent=H.length?`· 지금까지 모은 블록 ${H.reduce((a,h)=>a+(h.blocks||0),0)}개`:'';
+    if(!H.length){$('pastList').innerHTML='<p class="note">"새 수업 시작"을 누르면 오늘 카드가 앨범에 들어가요</p>';$('pastDetail').innerHTML='';return}
+    const order=H.map((h,i)=>({h,i})).reverse();
+    $('pastList').innerHTML=order.map(({h,i},k)=>albumCard(h,i,justArchived&&k===0)).join('');
+    const sel=H[pastSel];
+    $('pastDetail').innerHTML=(justArchived?'<p class="album-new">오늘 카드가 앨범에 들어갔어!</p>':'')+(sel
+      ?`<div class="past-item"><b>${sel.date}</b> <span>${sel.floors}층 중 ${sel.passed}층 완성 · 블록 ${sel.blocks}개</span><ul>${sel.items.map(it=>`<li>${it.f}층 ${esc(it.m)} · 블록 ${it.b}개${it.u?' · '+fmtUsed(it.u):''} · ${it.r==='pass'?'완성':'쉬어 감'}</li>`).join('')}</ul></div>`
+      :'<p class="note">카드를 누르면 그날 한 미션이 보여요</p>');
+    if(justArchived){$('past').open=true;justArchived=false;setTimeout(()=>{try{$('past').scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'})}catch(e){}},80)}
   }
   function summaryHtml(){
     const done=doneRounds(),t=MODES.map(m=>({m,n:done.reduce((a,x)=>a+(x.r.ok[m.k]?1:0),0)})),total=t.reduce((a,x)=>a+x.n,0);
@@ -725,6 +768,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
       const it=ITEMS.find(x=>x.k===b.dataset.wear);
       if(it){if(C.wear[it.slot]===it.k)delete C.wear[it.slot];else C.wear[it.slot]=it.k;saveC();tone([660,880],'square',.07)}
       renderTower();renderStage();return}
+    if(b.dataset.past!=null){const i=+b.dataset.past;pastSel=pastSel===i?-1:i;renderAlbum();return}
     if(b.dataset.mode){
       const k=b.dataset.mode;r.ok[k]=!r.ok[k];
       if(r.ok[k]){anim.drop=S.cur+':'+k;tone([392,523],'square',.07)}
