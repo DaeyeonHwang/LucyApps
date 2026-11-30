@@ -119,7 +119,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
 .mins{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:20px}
 .mins button{width:40px;height:40px;border-radius:10px;background:var(--blue-soft);font-size:22px;line-height:1}
 .mins button:disabled{opacity:.35;cursor:default}
-.mins output{min-width:56px;text-align:center}
+.mins output{min-width:92px;text-align:center}
 .btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn{font-family:var(--display);font-size:22px;padding:9px 20px;border-radius:12px;background:var(--blue);color:#fff;box-shadow:0 5px 0 var(--blue-dark)}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--blue-dark)}
@@ -255,7 +255,7 @@ body.focus .focus-tag{display:inline-block}
     <div class="mi p"><i></i><div><b>조용 블록</b><span>갑자기 큰 소리 내지 않기!</span></div></div>
     <div class="mi cy"><i></i><div><b>퍼즐 완성 블록</b><span>약속한 시간 안에 끝내기!</span></div></div>
   </section>
-  <p class="rule">블록 <em>2개</em> 모이면 → 층 완성! · 다시 도전은 라운드마다 <em>1번</em></p>
+  <p class="rule">블록 <em>3개</em> 다 모으면 → 층 완성! · 다시 도전은 라운드마다 <em>1번</em></p>
 
   <main>
     <section class="panel tower-panel" aria-label="오늘 쌓는 타워">
@@ -311,6 +311,7 @@ body.focus .focus-tag{display:inline-block}
 
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmtLen=m=>m<1?'30초':m%1?Math.floor(m)+'분 30초':m+'분';
   const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
   let anim={drop:null,pass:null}; // 방금 생긴 블록, 방금 완성된 층
 
@@ -322,6 +323,13 @@ body.focus .focus-tag{display:inline-block}
     notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;
       const t=ac.currentTime+i*(gap||0.11);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.3);
       o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.32)});
+  }
+  // 10초 남았을 때 경고음: 딩딩딩
+  function ding3(){
+    if(!ac)return;
+    [0,.3,.6].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=1568;
+      const t=ac.currentTime+d;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+.26);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.28)});
   }
   let lock=null;
   async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
@@ -385,7 +393,7 @@ body.focus .focus-tag{display:inline-block}
     $('towerTitle').textContent=S.finished&&passed===N()?'타워 완성!':passed?`${passed}층 완성`:'오늘의 타워';
     const r=S.rounds[S.cur],n=MODES.filter(m=>r.ok[m.k]).length;
     $('say').textContent=S.finished?(passed===N()?'꼭대기 도착! 고마워!':'오늘도 같이 쌓아서 좋았어!')
-      :r.result==='pass'?'한 층 올라왔다!':S.timer.running?'지금은 미션만 보기!':n===1?'블록 하나 더 모으면 층 완성!':n>=2?'층 완성 준비 끝!':'같이 블록 모으자!';
+      :r.result==='pass'?'한 층 올라왔다!':S.timer.running?'지금은 미션만 보기!':n===1?'블록 두 개 더 모으자!':n===2?'하나만 더 모으면 층 완성!':n>=3?'층 완성 준비 끝!':'같이 블록 모으자!';
     $('track').innerHTML=S.rounds.map((x,i)=>{
       const c=x.result==='pass'?'pass':x.result==='fail'?'fail':(i===S.cur&&!S.finished?'now':'');
       return `<span class="chip ${c}">${i+1}층${x.result==='pass'?' 완성':x.result==='fail'?' 쉬어 감':''}</span>`}).join('');
@@ -424,7 +432,7 @@ body.focus .focus-tag{display:inline-block}
     let res='';
     if(r.result==='pass')res=`<div class="result pass"><p>${S.cur+1}층 완성! 친구가 올라갔어요</p><button class="btn go" data-act="next">${nextLabel}</button></div>`;
     else if(r.result==='fail')res=`<div class="result fail"><p>괜찮아! 회색 블록으로 받쳐 두자</p><button class="btn ghosty" data-act="next">${nextLabel}</button></div>`;
-    else if(r.again)res=`<div class="result again"><p>블록이 하나 모자라! 한 번 더?</p><div class="btns"><button class="btn" data-act="retry">다시 도전!</button><button class="btn ghosty" data-act="skip">이번엔 넘어가기</button></div></div>`;
+    else if(r.again)res=`<div class="result again"><p>블록이 모자라! 세 개 다 모아 볼까?</p><div class="btns"><button class="btn" data-act="retry">다시 도전!</button><button class="btn ghosty" data-act="skip">이번엔 넘어가기</button></div></div>`;
     const frac=tm.total?tm.left/tm.total:0,lit=Math.ceil(frac*10-1e-9);
     st.innerHTML=`<div class="round">
       <div class="round-head"><h2>${S.cur+1}층 <small>/ ${N()}층</small></h2>${r.retry?'<span class="retry-tag">다시 도전 중</span>':''}</div>
@@ -434,13 +442,13 @@ body.focus .focus-tag{display:inline-block}
         <div class="tbar${frac>0&&frac<=.2?' last':''}" id="tbar" aria-hidden="true">${Array.from({length:10},(_,i)=>`<div class="tb${i>=lit?' gone':''}"></div>`).join('')}</div>
         <div class="trow">
           <div class="clock" id="clock">${fmt(tm.left)}</div>
-          <div class="mins"><span>시간</span><button data-act="minus" ${tm.running||done?'disabled':''} aria-label="1분 줄이기">−</button><output>${r.minutes}분</output><button data-act="plus" ${tm.running||done?'disabled':''} aria-label="1분 늘리기">+</button></div>
+          <div class="mins"><span>시간</span><button data-act="minus" ${tm.running||done?'disabled':''} aria-label="30초 줄이기">−</button><output>${fmtLen(r.minutes)}</output><button data-act="plus" ${tm.running||done?'disabled':''} aria-label="30초 늘리기">+</button></div>
           ${done?'':`<div class="btns"><button class="btn" data-act="toggle">${tm.running?'잠깐 멈춤':(tm.left<tm.total&&tm.left>0?'계속하기':'시작!')}</button><button class="btn ghosty" data-act="restart">처음부터</button></div>`}
         </div>
       </div>
       <div class="checks">${MODES.map(m=>`<button class="check ${m.cls}${r.ok[m.k]?' on':''}" data-mode="${m.k}" ${done||r.again?'disabled':''} aria-pressed="${r.ok[m.k]}">
         <span class="slot"></span><b>${m.name}</b><span class="hint">${m.hint}</span></button>`).join('')}</div>
-      ${res||`<div class="judge-row"><span>블록 ${count}개 · 2개면 층 완성</span><button class="btn go big" data-act="judge">층 쌓기!</button></div>`}
+      ${res||`<div class="judge-row"><span>블록 ${count}개 · 3개 다 모으면 층 완성</span><button class="btn go big" data-act="judge">층 쌓기!</button></div>`}
     </div>`;
     if(tm.running)runTick();
   }
@@ -567,11 +575,12 @@ body.focus .focus-tag{display:inline-block}
       const frac=tm.left/tm.total,lit=Math.ceil(frac*10-1e-9);
       const bar=$('tbar');if(bar){bar.classList.toggle('last',frac>0&&frac<=.2);[...bar.children].forEach((b,i)=>b.classList.toggle('gone',i>=lit))}
       const c=$('clock');if(c)c.textContent=fmt(tm.left);
+      if(tm.left>0&&tm.left<=10000&&!tm.warned){tm.warned=true;save();ding3()} // 10초 남으면 딩딩딩
       if(tm.left<=0){tm.running=false;clearInterval(iv);unwake();tone([523,659,784,1047,784,1047],'square',.13);save();renderStage();renderTower();focusMode()}
     },250);
   }
   function setMinutes(m){
-    const r=S.rounds[S.cur];r.minutes=Math.min(30,Math.max(1,m));
+    const r=S.rounds[S.cur];r.minutes=Math.min(30,Math.max(.5,Math.round(m*2)/2)); // 30초 단위
     S.timer={total:r.minutes*60000,left:r.minutes*60000,running:false,endAt:0};
   }
 
@@ -605,21 +614,21 @@ body.focus .focus-tag{display:inline-block}
     if(b.dataset.plan){if(!S.used.some(Boolean)){S.plan=b.dataset.plan;S.used=[];save();renderCharge()}return}
     if(b.dataset.slot){startBreak(+b.dataset.slot);return}
     switch(a){
-      case 'minus':setMinutes(r.minutes-1);break;
-      case 'plus':setMinutes(r.minutes+1);break;
+      case 'minus':setMinutes(r.minutes-.5);break;
+      case 'plus':setMinutes(r.minutes+.5);break;
       case 'toggle':
         if(tm.running){tm.left=Math.max(0,tm.endAt-Date.now());tm.running=false;unwake()}
         else{if(tm.left<=0)tm.left=tm.total;tm.endAt=Date.now()+tm.left;tm.running=true;wake();tone([660,880],'square',.08)}
         break;
-      case 'restart':tm.running=false;tm.left=tm.total;unwake();break;
+      case 'restart':tm.running=false;tm.left=tm.total;tm.warned=false;unwake();break;
       case 'judge':{
         tm.running=false;unwake();
         const n=MODES.filter(m=>r.ok[m.k]).length;
-        if(n>=2){r.result='pass';r.again=false;anim.pass=S.cur;tone([523,659,784,1047,1319],'square',.1)}
+        if(n>=3){r.result='pass';r.again=false;anim.pass=S.cur;tone([523,659,784,1047,1319],'square',.1)}
         else if(!r.retry)r.again=true;
         else{r.result='fail';r.again=false}
         break;}
-      case 'retry':r.retry=true;r.again=false;r.ok={seat:false,quiet:false,time:false};tm.left=tm.total;break;
+      case 'retry':r.retry=true;r.again=false;r.ok={seat:false,quiet:false,time:false};tm.left=tm.total;tm.warned=false;break;
       case 'skip':r.result='fail';r.again=false;break;
       case 'next':
         if(S.cur<LI()){S.cur++;setMinutes(S.rounds[S.cur].minutes)}
