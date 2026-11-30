@@ -217,6 +217,36 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
   .check .slot{grid-row:span 2}
   .tbar{gap:4px}
 }
+/* 오늘 한 미션 기록, 지난 수업 기록, 마지막 화면 블록 개수 */
+.log{display:grid;gap:10px}
+.log-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.log h2{font-family:var(--display);font-weight:400;margin:0;font-size:22px}
+#logSum{font-family:var(--display);font-size:18px;color:var(--blue-dark)}
+.log-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:#F7FAFF;border:2px solid var(--line)}
+.log-list li.empty{display:block;color:var(--soft);text-align:center}
+.lf{font-family:var(--display);font-size:18px;color:var(--blue)}
+.lm{font-size:16px;overflow-wrap:anywhere}
+.ld{display:flex;gap:3px}
+.dot{width:14px;height:14px;border-radius:4px;background:var(--c);display:block}
+.dot.off{background:none;border:2px dashed var(--c);opacity:.6}
+.lt{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.lr{font-family:var(--display);font-size:15px;padding:2px 10px;border-radius:9px;white-space:nowrap}
+.lr.pass{background:#DFF6EA;color:#137A4B}
+.lr.fail{background:#EEF1F6;color:var(--soft)}
+.past summary{cursor:pointer;font-family:var(--display);font-size:17px;color:var(--soft)}
+.past-item{padding:8px 0;border-bottom:1px dashed var(--line)}
+.past-item b{font-family:var(--display);font-weight:400;font-size:17px}
+.past-item span{color:var(--soft);font-size:15px}
+.past-item ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--soft)}
+.today{display:grid;gap:8px;justify-items:center;background:var(--blue-soft);border-radius:16px;padding:12px 18px;width:100%}
+.today-num{display:flex;align-items:baseline;gap:10px;font-family:var(--display);flex-wrap:wrap;justify-content:center}
+.today-num span{font-size:18px;color:var(--soft)}
+.today-num b{font-weight:400;font-size:46px;color:var(--blue-dark);line-height:1}
+.today-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tc{display:flex;align-items:center;gap:5px;font-family:var(--display);font-size:15px;background:#fff;border:2px solid var(--c);border-radius:9px;padding:2px 9px}
+.tc i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+@media (max-width:560px){.log-list li{grid-template-columns:auto minmax(0,1fr)}.ld,.lt,.lr{grid-column:2}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -257,6 +287,12 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
     </section>
     <section class="panel" id="stage" aria-live="polite"></section>
   </main>
+
+  <section class="panel log" aria-label="오늘 한 미션">
+    <div class="log-head"><h2>오늘 한 미션</h2><span id="logSum"></span></div>
+    <ol class="log-list" id="logList"></ol>
+    <details class="past"><summary>지난 수업 기록</summary><div id="pastList"></div></details>
+  </section>
 
   <section class="panel charge" aria-label="오늘의 충전 방식">
     <div class="charge-top">
@@ -459,11 +495,11 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
       const all=passed===N()&&S.rounds.every(r=>MODES.every(m=>r.ok[m.k]));
       const n=(passed===N()?2:0)+(all?1:0);
       if(S.crashed){
-        st.innerHTML=`<div class="finale"><h2>와장창!</h2><p>다 무너졌다! 다음 수업에서 또 쌓자</p>
+        st.innerHTML=`<div class="finale"><h2>와장창!</h2><p>다 무너졌다! 다음 수업에서 또 쌓자</p>${summaryHtml()}
           <button class="btn go big" data-act="newclass">새로 쌓기</button>${decorHtml()}</div>`;
         return;
       }
-      st.innerHTML=`<div class="finale"><h2>${passed===N()?`${N()}층 타워 완성!`:`${N()}층 타워 완성! (${passed}층 성공)`}</h2>
+      st.innerHTML=`<div class="finale"><h2>${passed===N()?`${N()}층 타워 완성!`:`${N()}층 타워 완성! (${passed}층 성공)`}</h2>${summaryHtml()}
         ${n?`<div class="stickers">${Array.from({length:n},(_,i)=>`<div class="sticker${i===2?' bonus':''}">${i===2?'보너스':'스티커'}</div>`).join('')}</div>`:''}
         <p>${n?`오늘 받는 스티커: <b>${n}개</b>`:'다음 수업에서는 회색 블록 없이 쌓아 보자!'}</p>
         ${passed===N()&&!all?`<p style="color:var(--soft);font-size:15px">블록 ${N()*4}개를 전부 모으면 보너스 스티커가 하나 더!</p>`:''}
@@ -512,7 +548,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
       :'<span class="note">수업 시작할 때 고르면 충전 배터리가 나타나요</span>';
   }
   function renderReset(ask){
-    $('resetBox').innerHTML=ask?`<div class="reset-ask"><span>오늘 기록을 지울까요?</span><button class="yes" data-act="doreset">지우기</button><button data-act="noreset">아니요</button></div>`
+    $('resetBox').innerHTML=ask?`<div class="reset-ask"><span>오늘 기록은 "지난 수업 기록"에 남기고 새로 시작할까요?</span><button class="yes" data-act="doreset">새로 시작</button><button data-act="noreset">아니요</button></div>`
       :`<button class="reset" data-act="askreset">새 수업 시작</button>`;
   }
   /* 모은 블록 줄과 꾸미기 (꾸미기는 수업 끝 화면에서만) */
@@ -535,7 +571,38 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
       </div><p class="note">층을 완성하면 상자에서 특수 블록이 나와요. 운이 좋으면 황금 블록이 나와요</p></div>`;
   }
 
-  function all(){renderBag();renderTower();renderFloors();renderStage();renderCharge();renderBuddies();save();anim={drop:null,pass:null}}
+  /* 오늘 한 미션 기록 + 지난 수업 기록 (새 수업을 누르면 그날 기록이 지난 수업으로 넘어감) */
+  const HKEY='block-tower-history-v1';
+  const fmtUsed=ms=>{const s=Math.round((ms||0)/1000);return s<60?s+'초':Math.floor(s/60)+'분'+(s%60?' '+(s%60)+'초':'')};
+  const dots=ok=>MODES.map(m=>`<i class="dot${ok&&ok[m.k]?'':' off'}" style="--c:${m.c}" title="${m.name}"></i>`).join('');
+  const doneRounds=()=>S.rounds.map((r,i)=>({r,i})).filter(x=>x.r.result);
+  const countBlocks=list=>list.reduce((a,x)=>a+MODES.filter(m=>x.r.ok[m.k]).length,0);
+  function loadHistory(){try{return JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){return []}}
+  function archive(){
+    const done=doneRounds();if(!done.length)return;
+    const H=loadHistory(),d=new Date();
+    H.push({date:`${d.getMonth()+1}월 ${d.getDate()}일 ${d.toTimeString().slice(0,5)}`,floors:N(),
+      passed:done.filter(x=>x.r.result==='pass').length,blocks:countBlocks(done),
+      items:done.map(x=>({f:x.i+1,m:x.r.mission,r:x.r.result,b:MODES.filter(m=>x.r.ok[m.k]).length,u:x.r.used||0}))});
+    while(H.length>40)H.shift();
+    try{localStorage.setItem(HKEY,JSON.stringify(H))}catch(e){}
+  }
+  function renderLog(){
+    const done=doneRounds();
+    $('logList').innerHTML=done.length?done.map(({r,i})=>`<li><span class="lf">${i+1}층</span><span class="lm">${esc(r.mission)}</span><span class="ld">${dots(r.ok)}</span><span class="lt">${r.used?fmtUsed(r.used):''}</span><span class="lr ${r.result}">${r.result==='pass'?'완성':'쉬어 감'}${r.retry?' · 다시 도전':''}</span></li>`).join('')
+      :'<li class="empty">층을 쌓을 때마다 여기에 하나씩 적혀요</li>';
+    $('logSum').textContent=done.length?`${done.length}층 · 블록 ${countBlocks(done)}개`:'';
+    const H=loadHistory();
+    $('pastList').innerHTML=H.length?H.slice().reverse().map(h=>`<div class="past-item"><b>${h.date}</b> <span>${h.floors}층 중 ${h.passed}층 완성 · 블록 ${h.blocks}개</span><ul>${h.items.map(it=>`<li>${it.f}층 ${esc(it.m)} · 블록 ${it.b}개${it.u?' · '+fmtUsed(it.u):''} · ${it.r==='pass'?'완성':'쉬어 감'}</li>`).join('')}</ul></div>`).join('')
+      :'<p class="note">"새 수업 시작"을 누르면 그날 기록이 여기에 남아요</p>';
+  }
+  function summaryHtml(){
+    const done=doneRounds(),t=MODES.map(m=>({m,n:done.reduce((a,x)=>a+(x.r.ok[m.k]?1:0),0)})),total=t.reduce((a,x)=>a+x.n,0);
+    return `<div class="today"><div class="today-num"><span>오늘 완성한 블록</span><b>${total}개</b></div>
+      <div class="today-chips">${t.map(x=>`<span class="tc" style="--c:${x.m.c}"><i></i>${x.m.name} ${x.n}</span>`).join('')}</div></div>`;
+  }
+
+  function all(){renderBag();renderTower();renderFloors();renderStage();renderLog();renderCharge();renderBuddies();save();anim={drop:null,pass:null}}
 
   const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -673,6 +740,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
         break;
       case 'restart':tm.running=false;tm.left=tm.total;tm.warned=false;unwake();break;
       case 'judge':{
+        r.used=(r.used||0)+Math.max(0,tm.total-tm.left);r.at=new Date().toTimeString().slice(0,5); // 기록용: 걸린 시간
         tm.running=false;unwake();
         const n=MODES.filter(m=>r.ok[m.k]).length;
         if(n>=4){r.result='pass';r.again=false;anim.pass=S.cur;tone([523,659,784,1047,1319],'square',.1)}
@@ -701,6 +769,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
       case 'askreset':renderReset(true);return;
       case 'noreset':renderReset(false);return;
       case 'doreset':case 'newclass':{
+        archive();
         const keep=S.rounds.map(x=>({mission:x.mission,minutes:x.minutes}));
         S=fresh(S.buddy,keep.length);S.rounds.forEach((x,i)=>{x.mission=keep[i].mission;x.minutes=keep[i].minutes});setMinutes(S.rounds[0].minutes);
         clearInterval(iv);renderReset(false);break;}
