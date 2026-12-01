@@ -279,6 +279,73 @@ body.teacher{background-color:#fff6e6}
 .strip.hunt .march .mini{position:relative}
 .strip.hunt .march .mini.flee{animation-duration:.28s}
 .strip.hunt .march .mini b{position:absolute;right:-4px;top:-6px;font-family:"Black Han Sans";font-weight:400;font-size:12px;color:#fff;background:var(--red);border-radius:999px;padding:0 6px;z-index:2}
+/* 희귀 아이템·보물상자 (2026-12-01) */
+.hero-svg .float{animation:floaty 2.2s ease-in-out infinite;transform-box:fill-box}
+.hero-svg .pet{animation-duration:1.6s}
+@keyframes floaty{50%{transform:translateY(-6px)}}
+.chest-line{margin-top:8px;font-size:14px;color:#fff;opacity:.9}
+.chest-line b{font-family:"Black Han Sans";font-weight:400;color:var(--yellow);font-size:17px}
+.dex-n{font-size:20px;color:var(--orange);margin-left:6px}
+.dex-hint{margin:4px 0 0;color:var(--ink-soft);font-size:15px}
+.dex-hint b{color:var(--red)}
+.trophy.got{border-color:#ffc928;background:#fff8e1;position:relative}
+.trophy .ok{position:absolute;top:4px;right:6px;font-style:normal;color:#fff;background:var(--green);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:13px}
+.vault-h{margin-top:16px}
+.vault{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+.gem{position:relative;border-radius:16px;padding:8px 6px;text-align:center;background:#16233f;border:3px solid #2b3f7a;overflow:hidden}
+.gem .item-svg{width:74px;height:74px;display:block;margin:0 auto}
+.gem .n{font-size:13px;color:#fff;margin-top:2px}
+.gem.have{background:radial-gradient(circle at 50% 40%,#3a5bb8,#16233f 70%);border-color:#ffc928;box-shadow:0 0 14px rgba(255,201,40,.45)}
+.gem.have::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);animation:sheen 3s ease-in-out infinite}
+@keyframes sheen{from{transform:translateX(-60%)}60%,to{transform:translateX(60%)}}
+.gem.secret .item-svg{filter:brightness(0);opacity:.55}
+.gem.secret .q{position:absolute;left:0;right:0;top:22px;font-family:"Black Han Sans";font-size:34px;color:#ffc928;text-shadow:0 2px 0 #000}
+.gem.secret .n{color:rgba(255,255,255,.55)}
+.gem.next{border-style:dashed;border-color:#ffc928}
+.gem.star .big{font-size:52px;display:block;line-height:74px}
+.treasure{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;
+  background:radial-gradient(circle at 50% 55%,#3a2a7a 0,#120c35 60%,#05030f 100%);color:#fff;animation:tIn .5s ease both}
+@keyframes tIn{from{opacity:0}}
+.treasure.out{animation:tOut .4s ease forwards}
+@keyframes tOut{to{opacity:0}}
+.t-rays{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,230,120,.35) 0 8deg,transparent 8deg 20deg);transition:opacity .6s}
+.treasure.open .t-rays{opacity:1;animation:rays 12s linear infinite}
+@keyframes rays{to{transform:rotate(360deg)}}
+.t-title{position:relative;font-family:"Black Han Sans";font-size:clamp(34px,7vw,64px);color:#ffe14a;text-shadow:0 4px 0 #a86f00,0 0 24px rgba(255,225,74,.6);animation:tPop .7s cubic-bezier(.2,1.5,.4,1) .2s both}
+@keyframes tPop{from{opacity:0;transform:scale(.4)}}
+.t-chest{position:relative;width:min(62vw,340px);animation:tDrop .8s cubic-bezier(.5,0,.6,1.6) .4s both, tWiggle 1.2s ease-in-out 1.4s infinite}
+@keyframes tDrop{from{transform:translateY(-110vh)}}
+@keyframes tWiggle{0%,100%{rotate:0deg}20%{rotate:-4deg}40%{rotate:4deg}60%{rotate:0deg}}
+.t-chest svg{width:100%;display:block;overflow:visible}
+.t-chest.knock{animation:knock .35s}
+@keyframes knock{30%{transform:scale(1.12,.9)}60%{transform:scale(.95,1.06)}}
+.t-cracks path{opacity:0;filter:drop-shadow(0 0 4px #fff3a0)}
+.treasure[data-taps="1"] .c1,.treasure[data-taps="2"] .c1,.treasure[data-taps="2"] .c2,.treasure[data-taps="3"] .t-cracks path{opacity:1}
+.t-lid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .7s cubic-bezier(.2,.8,.3,1),opacity .7s}
+.treasure.open .t-lid{transform:translateY(-90px) rotate(-14deg) scale(1.1);opacity:0}
+.t-title{transition:opacity .4s}
+.treasure.open .t-title{opacity:0}
+@keyframes tShow{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.treasure.open .t-chest{animation:none}
+.t-hint{position:relative;font-size:22px;animation:tPop .5s ease 1.4s both}
+.t-hint b{color:#ffe14a}
+.treasure.open .t-hint{display:none}
+.t-item{position:absolute;left:50%;top:44%;width:min(46vw,240px);aspect-ratio:1;margin-left:calc(min(46vw,240px) / -2);margin-top:calc(min(46vw,240px) / -2);opacity:0;pointer-events:none;filter:drop-shadow(0 0 22px rgba(255,240,150,.9))}
+.t-item .item-svg{width:100%;height:100%}
+.t-star{display:block;font-size:min(36vw,190px);line-height:1;text-align:center}
+.treasure.open .t-item{animation:tRise 1.6s cubic-bezier(.2,.9,.3,1) .35s forwards, tSpin 3s ease-in-out 2s infinite}
+@keyframes tRise{0%{opacity:0;transform:translateY(120px) scale(.2) rotate(-200deg)}60%{opacity:1;transform:translateY(-30px) scale(1.15) rotate(10deg)}100%{opacity:1;transform:translateY(-20px) scale(1)}}
+@keyframes tSpin{0%,100%{transform:translateY(-20px) rotateY(0)}50%{transform:translateY(-30px) rotateY(180deg)}}
+.t-name{position:absolute;left:0;right:0;bottom:18vh;text-align:center;opacity:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.t-name small{font-size:18px;color:#ffe14a}
+.t-name b{font-family:"Black Han Sans";font-weight:400;font-size:clamp(34px,6.5vw,58px);text-shadow:0 3px 0 #000}
+.t-name span{font-size:17px;opacity:.85}
+.treasure.open .t-name{animation:tShow .6s cubic-bezier(.2,1.5,.4,1) 1.6s forwards}
+.treasure.open .t-chest{opacity:.35;transition:opacity .8s .6s}
+.t-ok{position:absolute;bottom:7vh;left:0;right:0;margin:0 auto;width:max-content;background:#ffc928;color:#16233f;font-family:"Black Han Sans";font-size:22px;padding:12px 26px;border-radius:16px;box-shadow:0 5px 0 #a86f00;opacity:0;pointer-events:none}
+.treasure.open .t-ok{animation:tShow .5s ease 2.4s forwards;pointer-events:auto}
+.treasure.calm *{animation-duration:.01s!important;animation-delay:0s!important}
 /* 몬스터 손상 단계 (HP 3 → dmg1, 2 → dmg2, 1 → dmg3) */
 .dmg{pointer-events:none}
 .mini .dmg{position:absolute;inset:0;width:100%;height:100%}
@@ -616,10 +683,68 @@ const TIERS = [
   {lv:35, title:'황금 기사',     gear:'황금 갑옷·왕관'},
   {lv:40, title:'전설의 영웅',   gear:'날개·황금 오라'},
 ];
+/* ---------- 희귀 아이템 (2026-12-01) ----------
+   몬스터 다섯 마리를 각각 한 번 이상 잡으면 "몬스터 도감 완성" → 보물상자 → 희귀 아이템 하나.
+   받은 아이템은 히어로에게 계속 보인다(heroSvg의 it = 가진 개수). 다섯 개를 다 모은 뒤 완성하면 황금 별.
+   그림은 100x100 좌표의 안쪽 요소(itemArt)라서 진열장 아이콘과 히어로 장착에 같이 쓴다 */
+const RARES = [
+  {name:'무지개 드래곤 검', where:'손에 든 검이 바뀌어요'},
+  {name:'불꽃 날개',       where:'등에 불꽃 날개가 생겨요'},
+  {name:'별빛 왕관',       where:'머리 위에 왕관이 떠요'},
+  {name:'번개 망토',       where:'망토가 번개 망토로 바뀌어요'},
+  {name:'아기 드래곤 펫',  where:'아기 드래곤이 따라다녀요'},
+];
+const ITEM_DEFS = `<defs>
+  <linearGradient id="irb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".2" stop-color="#ffa23a"/><stop offset=".4" stop-color="#ffe14a"/><stop offset=".6" stop-color="#4ad66d"/><stop offset=".8" stop-color="#4aa8ff"/><stop offset="1" stop-color="#9a5aff"/></linearGradient>
+  <linearGradient id="ifr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".45" stop-color="#ff9a1f"/><stop offset="1" stop-color="#e8323c"/></linearGradient>
+  <linearGradient id="igd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffcc33"/><stop offset="1" stop-color="#a86f00"/></linearGradient>
+  <linearGradient id="icp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a56b8"/><stop offset="1" stop-color="#141c45"/></linearGradient>
+  <radialGradient id="idg" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#9ff0d8"/><stop offset=".6" stop-color="#2fbf9a"/><stop offset="1" stop-color="#137a64"/></radialGradient>
+  <filter id="iglow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
+const L2 = '#2a1f3d';
+function itemArt(k){
+  if (k === 0) return `
+    <path d="M43 72 L43 16 L50 2 L57 16 L57 72 Z" fill="url(#irb)" opacity=".6" filter="url(#iglow)"/>
+    <path d="M44 72 L44 16 L50 4 L56 16 L56 72 Z" fill="url(#irb)" stroke="${L2}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M50 10 V68" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
+    <path d="M50 72 Q32 60 18 68 Q28 72 24 80 Q38 74 50 80 Q62 74 76 80 Q72 72 82 68 Q68 60 50 72 Z" fill="url(#igd)" stroke="${L2}" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="44" cy="72" r="2" fill="${L2}"/><circle cx="56" cy="72" r="2" fill="${L2}"/>
+    <rect x="46" y="78" width="8" height="13" rx="3" fill="#6b34c9" stroke="${L2}" stroke-width="1.6"/>
+    <circle cx="50" cy="94" r="4.5" fill="#e8323c" stroke="${L2}" stroke-width="1.6"/><circle cx="48.6" cy="92.6" r="1.3" fill="#fff"/>`;
+  if (k === 1) { const w = `M48 62 C30 40 10 30 3 44 C13 46 5 58 17 60 C7 68 15 80 29 74 C27 86 41 90 48 78 Z`;
+    return `<g opacity=".55" filter="url(#iglow)"><path d="${w}" fill="#ff9a1f"/><path d="${w}" fill="#ff9a1f" transform="translate(100 0) scale(-1 1)"/></g>
+      <g fill="url(#ifr)" stroke="#a8321c" stroke-width="2" stroke-linejoin="round"><path d="${w}"/><path d="${w}" transform="translate(100 0) scale(-1 1)"/></g>
+      <g fill="#fff3a0" opacity=".9"><path d="M36 58 C28 50 22 48 18 52 C24 52 26 58 36 58 Z"/><path d="M64 58 C72 50 78 48 82 52 C76 52 74 58 64 58 Z"/></g>`; }
+  if (k === 2) return `
+    <ellipse cx="50" cy="52" rx="40" ry="30" fill="#fff3a0" opacity=".45" filter="url(#iglow)"/>
+    <path d="M16 74 L12 34 L32 52 L50 18 L68 52 L88 34 L84 74 Z" fill="url(#igd)" stroke="${L2}" stroke-width="2.4" stroke-linejoin="round"/>
+    <rect x="15" y="68" width="70" height="12" rx="4" fill="url(#igd)" stroke="${L2}" stroke-width="2.2"/>
+    <circle cx="32" cy="74" r="3.5" fill="#4aa8ff" stroke="${L2}" stroke-width="1.2"/><circle cx="50" cy="74" r="4" fill="#e8323c" stroke="${L2}" stroke-width="1.2"/><circle cx="68" cy="74" r="3.5" fill="#4ad66d" stroke="${L2}" stroke-width="1.2"/>
+    ${[[12,34],[50,18],[88,34]].map(([x,y])=>`<path d="M${x} ${y-9} l2.6 5.6 6 .7 -4.5 4 1.3 6 -5.4 -3.1 -5.4 3.1 1.3 -6 -4.5 -4 6 -.7z" fill="#fff6a8" stroke="#a86f00" stroke-width="1.2"/>`).join('')}`;
+  if (k === 3) return `
+    <path d="M28 12 L72 12 L92 92 Q50 100 8 92 Z" fill="url(#icp)" stroke="${L2}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M28 12 L72 12 L70 20 Q50 26 30 20 Z" fill="url(#igd)" stroke="${L2}" stroke-width="1.8"/>
+    <g fill="#ffe14a" stroke="#a86f00" stroke-width="1.2" stroke-linejoin="round"><path d="M38 30 L28 54 L37 53 L30 76 L46 48 L37 49 L44 30 Z"/><path d="M66 34 L57 56 L65 55 L60 80 L74 52 L66 53 L72 34 Z"/></g>
+    <g fill="#fff" opacity=".8"><circle cx="20" cy="84" r="1.6"/><circle cx="50" cy="88" r="1.8"/><circle cx="82" cy="82" r="1.6"/></g>`;
+  return `
+    <path d="M70 70 Q92 70 90 52 Q86 62 76 60" fill="none" stroke="#137a64" stroke-width="7" stroke-linecap="round"/>
+    <path d="M70 70 Q92 70 90 52 Q86 62 76 60" fill="none" stroke="#2fbf9a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M34 50 Q12 34 10 52 Q20 48 24 58 Z M66 50 Q88 34 90 52 Q80 48 76 58 Z" fill="#9a5aff" stroke="${L2}" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="66" rx="22" ry="20" fill="url(#idg)" stroke="${L2}" stroke-width="2.2"/>
+    <ellipse cx="50" cy="70" rx="12" ry="12" fill="#e9fff6" opacity=".85"/>
+    <path d="M38 22 L36 10 L46 18 Z M62 22 L64 10 L54 18 Z" fill="#ffe14a" stroke="${L2}" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="50" cy="36" r="17" fill="url(#idg)" stroke="${L2}" stroke-width="2.2"/>
+    <ellipse cx="43" cy="35" rx="4" ry="5" fill="${L2}"/><ellipse cx="57" cy="35" rx="4" ry="5" fill="${L2}"/><circle cx="44.3" cy="33.3" r="1.5" fill="#fff"/><circle cx="58.3" cy="33.3" r="1.5" fill="#fff"/>
+    <path d="M45 44 Q50 48 55 44" stroke="${L2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="38" cy="42" r="3" fill="#ff8aa0" opacity=".5"/><circle cx="62" cy="42" r="3" fill="#ff8aa0" opacity=".5"/>
+    <ellipse cx="42" cy="85" rx="6" ry="4" fill="#137a64"/><ellipse cx="58" cy="85" rx="6" ry="4" fill="#137a64"/>`;
+}
+const itemSvg = k => `<svg viewBox="0 0 100 100" class="item-svg">${ITEM_DEFS}${itemArt(k)}</svg>`;
+const itemsOf = s => Math.min(RARES.length, (s && s.treasures) || 0);
 const lvOf = xp => Math.min(99, 1 + Math.floor((xp||0) / state.xpPer));
 const tierOf = lv => { let t = 0; TIERS.forEach((x, i) => { if (lv >= x.lv) t = i; }); return t; };
-function heroSvg(t){
-  /* 단계별로 붙는 장비 (t: 0~8) */
+function heroSvg(t, it = itemsOf(cur())){
+  /* 단계별로 붙는 장비 (t: 0~8). it = 가진 희귀 아이템 개수(0~5): 검 → 불꽃 날개 → 왕관 → 번개 망토 → 펫 */
   const gold = t >= 7, armor = t >= 6, wings = t >= 8;
   const swordKind = t < 1 ? 0 : t < 5 ? 1 : 2;          // 0 없음, 1 나무 칼, 2 빛나는 검
   const shieldKind = t < 2 ? 0 : t < 6 ? 1 : 2;         // 0 없음, 1 나무 방패, 2 기사 방패
@@ -654,17 +779,25 @@ function heroSvg(t){
        ${wings ? `<path d="M52 40 Q38 30 36 14 Q46 26 56 30 Z M108 40 Q122 30 124 14 Q114 26 104 30 Z" fill="#fff6c2" stroke="#a86f00" stroke-width="2"/>` : ''}
        ${gold ? `<path d="M68 24 L72 10 L80 20 L88 10 L92 24 Z" fill="#ffcc33" stroke="#a86f00" stroke-width="2" stroke-linejoin="round"/>
                  <circle cx="80" cy="33" r="5.5" fill="#e8323c" stroke="${line}" stroke-width="1.8"/><circle cx="78.5" cy="31.5" r="1.5" fill="#fff"/>` : ''}`;
-  return `<svg viewBox="0 0 160 180" class="hero-svg"><defs>
+  const rare = {
+    sword: `<g transform="translate(112 118) rotate(28) scale(.95) translate(-50 -84)">${itemArt(0)}</g>`,
+    wings: `<g transform="translate(80 94) scale(1.4) translate(-50 -60)">${itemArt(1)}</g>`,
+    crown: `<g transform="translate(80 13) scale(.4) translate(-50 -50)"><g class="float">${itemArt(2)}</g></g>`,
+    cape:  `<g transform="translate(80 82) scale(.82 .84) translate(-50 -12)">${itemArt(3)}</g>`,
+    pet:   `<g transform="translate(-6 6) scale(.58)"><g class="float pet">${itemArt(4)}</g></g>`,
+  };
+  return `<svg viewBox="0 0 160 180" class="hero-svg">${it ? ITEM_DEFS : ''}<defs>
       <linearGradient id="ha${t}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${metal[0]}"/><stop offset=".5" stop-color="${metal[1]}"/><stop offset="1" stop-color="${metal[2]}"/></linearGradient>
       <radialGradient id="hr${t}"><stop offset="0" stop-color="#fff6a8" stop-opacity=".95"/><stop offset=".55" stop-color="#ffcc33" stop-opacity=".35"/><stop offset="1" stop-color="#ffcc33" stop-opacity="0"/></radialGradient>
       <filter id="hb${t}" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4"/></filter></defs>
     <ellipse cx="80" cy="166" rx="40" ry="7" fill="#000" opacity=".22"/>
     ${wings ? `<circle cx="80" cy="96" r="80" fill="url(#hr${t})"/>
       <g fill="#fff6a8"><path d="M22 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M140 70 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/><path d="M30 140 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>
-      <g fill="#fffdf2" stroke="#d9a520" stroke-width="2.2" stroke-linejoin="round">
+      ${it >= 2 ? '' : `<g fill="#fffdf2" stroke="#d9a520" stroke-width="2.2" stroke-linejoin="round">
         <path d="M64 92 C44 66 22 52 6 62 C18 68 10 80 24 84 C12 92 22 104 36 100 C32 112 48 116 60 106 Z"/>
-        <path d="M96 92 C116 66 138 52 154 62 C142 68 150 80 136 84 C148 92 138 104 124 100 C128 112 112 116 100 106 Z"/></g>` : ''}
-    ${cape ? `<path d="M60 84 L100 84 L114 154 Q80 162 46 154 Z" fill="${gold?'#7a3fd6':'#e8323c'}" stroke="${gold?'#3b1773':'#8a1520'}" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M96 92 C116 66 138 52 154 62 C142 68 150 80 136 84 C148 92 138 104 124 100 C128 112 112 116 100 106 Z"/></g>`}` : ''}
+    ${it >= 2 ? rare.wings : ''}
+    ${it >= 4 ? rare.cape : cape ? `<path d="M60 84 L100 84 L114 154 Q80 162 46 154 Z" fill="${gold?'#7a3fd6':'#e8323c'}" stroke="${gold?'#3b1773':'#8a1520'}" stroke-width="2.5" stroke-linejoin="round"/>
       ${gold?`<path d="M47 152 Q80 160 113 152" stroke="#ffcc33" stroke-width="4" fill="none"/>`:''}` : ''}
     <rect x="65" y="126" width="13" height="30" rx="5" fill="${armor?`url(#ha${t})`:'#2b4c9a'}" stroke="${line}" stroke-width="2.2"/>
     <rect x="82" y="126" width="13" height="30" rx="5" fill="${armor?`url(#ha${t})`:'#2b4c9a'}" stroke="${line}" stroke-width="2.2"/>
@@ -677,7 +810,7 @@ function heroSvg(t){
     <rect x="43" y="88" width="15" height="32" rx="7.5" fill="${sleeve}" stroke="${line}" stroke-width="2.2"/>
     <rect x="102" y="88" width="15" height="30" rx="7.5" fill="${sleeve}" stroke="${line}" stroke-width="2.2"/>
     <circle cx="50" cy="121" r="7" fill="#ffd9b8" stroke="${line}" stroke-width="2"/>
-    ${sword}
+    ${it >= 1 ? rare.sword : sword}
     <circle cx="111" cy="118" r="7" fill="#ffd9b8" stroke="${line}" stroke-width="2"/>
     ${shield}
     <circle cx="55" cy="60" r="5.5" fill="#ffd9b8" stroke="${line}" stroke-width="2"/><circle cx="105" cy="60" r="5.5" fill="#ffd9b8" stroke="${line}" stroke-width="2"/>
@@ -688,6 +821,8 @@ function heroSvg(t){
     <path d="M73 70 Q80 77 87 70" stroke="#8a3a2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
     <circle cx="63" cy="68" r="4" fill="#ff8aa0" opacity=".45"/><circle cx="97" cy="68" r="4" fill="#ff8aa0" opacity=".45"/>
     ${helmet}
+    ${it >= 3 ? rare.crown : ''}
+    ${it >= 5 ? rare.pet : ''}
   </svg>`;
 }
 
@@ -799,7 +934,8 @@ function render(){
       <button class="btn" data-act="gave">스티커 줬어요 ✓</button>
       <button class="btn" data-act="undo">↩ 되돌리기${state.undo.length?` (${state.undo.length})`:''}</button>
       <button class="btn" data-act="resetBoard">판 새로 시작</button>
-      <button class="btn" data-act="hero">⚔️ 히어로 레벨</button>` : ''}
+      <button class="btn" data-act="hero">⚔️ 히어로 레벨</button>
+      <button class="btn" data-act="chest">🎁 보물상자 미리보기</button>` : ''}
       <button class="btn" data-act="daily">하루 한 칸 규칙: ${state.daily?'켬':'끔'}</button>
       <button class="btn" data-act="sound">소리: ${state.sound?'켬':'끔'}</button>
       <button class="btn" data-act="backup">백업</button>
@@ -857,10 +993,9 @@ function render(){
     <div class="prize"><small>HP 4개를 모두 지우면</small><b>스티커 3개!</b></div></div></section>`;
   }
 
-  h += `<section class="board shelf"><h2>${V==='car'?'🏁 우리 차고 (완주한 횟수)':'👾 몬스터 도감 (격파한 횟수)'}</h2><div class="shelf-grid">
-    ${V==='car' ? CARS.map((c,i)=>`<div class="trophy ${s.cars[i].laps?'':'none'}">${c.svg()}<div class="n">${c.nick} <b>${s.cars[i].laps}</b></div></div>`).join('')
-      : MONS.map((m,i)=>`<div class="trophy mon ${s.mons[i].kills?'':'none'}">${m.svg()}<div class="n">${m.nick} <b>${s.mons[i].kills}</b></div></div>`).join('')}
-  </div></section>`;
+  h += V === 'car' ? `<section class="board shelf"><h2>🏁 우리 차고 (완주한 횟수)</h2><div class="shelf-grid">
+    ${CARS.map((c,i)=>`<div class="trophy ${s.cars[i].laps?'':'none'}">${c.svg()}<div class="n">${c.nick} <b>${s.cars[i].laps}</b></div></div>`).join('')}
+  </div></section>` : treasureShelf(s);
   if (!T) h += `<div class="foot"><button class="t-door" data-act="teacher">선생님</button></div>`;
   app.innerHTML = h;
 }
@@ -878,6 +1013,7 @@ function heroCard(s){
       <div class="xpbar"><i style="width:${max?100:Math.round(into/state.xpPer*100)}%"></i></div>
       <div class="xptext">${max?'최고 레벨!':`다음 레벨까지 경험치 ${state.xpPer-into}`} · 공격 +${XP_HIT}, 격파 +${XP_KILL}</div>
       <div class="gear">${TIERS.slice(1).map((x,k)=>`<span class="${t>=k+1?'on':next&&next.lv===x.lv?'next':''}">${t>=k+1?'✔':'🔒'} Lv${x.lv} ${x.gear}</span>`).join('')}</div>
+      <div class="chest-line">🎁 보물상자까지 몬스터 <b>${MONS.length - dexOf(s).caught.filter(Boolean).length}</b>마리${itemsOf(s) ? ` · 희귀 아이템 <b>${itemsOf(s)}</b>개 장착 중` : ''}</div>
     </div></div>`;
 }
 function eulReul(w){ const c = w.charCodeAt(w.length-1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; }
@@ -966,13 +1102,25 @@ function hitMon(i){
   sparks(heart, ['#ff4d6d','#ffc928','#fff']);
   if (m.hp <= 0){
     m.hp = HP_MAX; m.kills++; s.stickers += 3; s.owed += 3;
-    const up = gainXP(s, XP_HIT + XP_KILL); save();
+    const up = gainXP(s, XP_HIT + XP_KILL);
+    // 몬스터 도감: 이번 판에 다섯 마리를 다 잡으면 보물상자 (판은 처음부터 다시)
+    const d = dexOf(s); d.caught[i] = true;
+    let prize = -1;
+    if (d.caught.every(Boolean)){
+      d.caught = d.caught.map(() => false);
+      prize = s.treasures || 0;
+      if (prize < RARES.length) s.treasures = prize + 1; else s.stars = (s.stars || 0) + 1;
+    }
+    save();
+    const steps = [];
+    if (prize >= 0) steps.push(next => treasureScene(prize, () => { render(); next(); }));
+    if (up.after > up.before) steps.push(next => { afterClose = next; levelUp(up.before, up.after); });
     SFX.zap(); setTimeout(()=>SFX.boom(), 200);
     heroAttack(i, XP_HIT + XP_KILL);
     anim(heart, 'hit'); heart.classList.add('gone');
     const art = document.querySelector(`#mon${i} svg`); anim(art, 'boom');
     setTimeout(()=>{ render(); anim(document.querySelector(`#mon${i} svg`), 'respawn', 800); celebrateMon(i);
-      if (up.after > up.before) afterClose = () => setTimeout(()=>levelUp(up.before, up.after), 250); }, 900);
+      if (steps.length) afterClose = () => runSteps(steps); }, 900);
     return;
   }
   const up = gainXP(s, XP_HIT);
@@ -1078,6 +1226,64 @@ function paradeStrip(s){
     <span class="label">히어로가 몬스터를 잡으러 가요!${total ? ` · 잡은 몬스터 ${total}` : ''}</span>
     <div class="march" style="--d:15s"><div class="hero chase">${heroSvg(t)}</div><div class="gap"></div>
       ${s.mons.map((m, i) => `<div class="mini flee dmg${HP_MAX - m.hp}">${MONS[i].svg()}${dmgSvg(m.hp)}${m.kills ? `<b>${m.kills}</b>` : ''}</div>`).join('')}</div></div>`;
+}
+
+/* 몬스터 도감과 보물상자 (2026-12-01) */
+function dexOf(s){ return s.dex || (s.dex = { caught: s.mons.map(m => m.kills > 0) }); }
+function treasureShelf(s){
+  const d = dexOf(s), n = d.caught.filter(Boolean).length, have = itemsOf(s);
+  return `<section class="board shelf dex-shelf">
+    <h2>👾 몬스터 도감 <span class="dex-n">${n} / ${MONS.length}</span></h2>
+    <p class="dex-hint">${n >= MONS.length ? '' : `다섯 마리를 모두 잡으면 <b>보물상자</b>가 열려요! 앞으로 <b>${MONS.length - n}마리</b>`}</p>
+    <div class="shelf-grid">${MONS.map((m, i) => `<div class="trophy mon ${d.caught[i] ? 'got' : 'none'}">${m.svg()}${d.caught[i] ? '<i class="ok">✔</i>' : ''}<div class="n">${m.nick} <b>${s.mons[i].kills}</b></div></div>`).join('')}</div>
+    <h2 class="vault-h">💎 보물 진열장</h2>
+    <div class="vault">${RARES.map((r, k) => k < have
+      ? `<div class="gem have">${itemSvg(k)}<div class="n">${r.name}</div></div>`
+      : `<div class="gem secret ${k === have ? 'next' : ''}">${itemSvg(k)}<span class="q">?</span><div class="n">???</div></div>`).join('')}
+      ${(s.stars || 0) ? `<div class="gem have star"><span class="big">⭐</span><div class="n">황금 별 × ${s.stars}</div></div>` : ''}</div>
+  </section>`;
+}
+function runSteps(steps){ const f = steps.shift(); if (f) setTimeout(() => f(() => runSteps(steps)), 250); }
+/* 보물상자 장면: 상자가 떨어지고, 세 번 두드리면 열리며 희귀 아이템이 떠오른다. k = 받은 아이템 번호(5 이상이면 황금 별) */
+function treasureScene(k, done, preview){
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = document.createElement('div'); el.className = 'treasure' + (reduced ? ' calm' : '');
+  const isStar = k >= RARES.length, name = isStar ? '황금 별' : RARES[k].name;
+  el.innerHTML = `<div class="t-rays"></div>
+    <div class="t-title">몬스터 도감 완성!</div>
+    <button class="t-chest" aria-label="보물상자 두드리기"><svg viewBox="0 0 160 130">
+      <defs><linearGradient id="tcw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8a15c"/><stop offset="1" stop-color="#7a3a10"/></linearGradient>
+        <linearGradient id="tcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffcc33"/><stop offset="1" stop-color="#a86f00"/></linearGradient></defs>
+      <ellipse cx="80" cy="124" rx="62" ry="6" fill="#000" opacity=".35"/>
+      <g class="t-lid"><path d="M14 58 L146 58 L140 26 Q80 2 20 26 Z" fill="url(#tcw)" stroke="#3d1a04" stroke-width="3"/>
+        <path d="M14 58 H146" stroke="url(#tcg)" stroke-width="8"/><rect x="72" y="8" width="16" height="50" fill="url(#tcg)" stroke="#5a3a00" stroke-width="2"/></g>
+      <path d="M14 60 H146 L140 120 H20 Z" fill="url(#tcw)" stroke="#3d1a04" stroke-width="3"/>
+      <rect x="26" y="60" width="12" height="60" fill="url(#tcg)" stroke="#5a3a00" stroke-width="2"/><rect x="122" y="60" width="12" height="60" fill="url(#tcg)" stroke="#5a3a00" stroke-width="2"/>
+      <rect x="68" y="60" width="24" height="22" rx="3" fill="url(#tcg)" stroke="#5a3a00" stroke-width="2"/><circle cx="80" cy="69" r="3.5" fill="#3d1a04"/><path d="M80 70 V77" stroke="#3d1a04" stroke-width="3"/>
+      <g class="t-cracks" fill="none" stroke="#fff6a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path class="c1" d="M50 66 L56 80 L48 90 L56 104"/><path class="c2" d="M110 64 L102 78 L112 90 L104 108"/><path class="c3" d="M80 26 L74 40 L84 48 L78 58"/></g>
+    </svg></button>
+    <div class="t-hint">상자를 <b>3번</b> 두드려!</div>
+    <div class="t-item">${isStar ? '<span class="t-star">⭐</span>' : itemSvg(k)}</div>
+    <div class="t-name"><small>${isStar ? '보물을 다 모았어요! 특별 보너스' : '희귀 아이템 획득!'}</small><b>${name}</b>${isStar ? '' : `<span>${RARES[k].where}</span>`}</div>
+    <button class="t-ok">${preview ? '닫기 (미리보기)' : '히어로에게 장착!'}</button>`;
+  document.body.appendChild(el);
+  let taps = 0, opened = false;
+  const chest = el.querySelector('.t-chest');
+  const open = () => {
+    opened = true; el.classList.add('open');
+    SFX.boom(); setTimeout(() => SFX.fanfare(), 150);
+    [0, 1, 2].forEach(n => setTimeout(confetti, 300 + n * 500));
+  };
+  chest.onclick = () => {
+    if (opened) return;
+    taps++; el.dataset.taps = taps;
+    tone({type:'square', f1:180 + taps * 90, f2:90, dur:.18, vol:.14}); noise(.12, .2);
+    anim(chest, 'knock', 400);
+    if (taps >= 3) setTimeout(open, 250);
+  };
+  el.querySelector('.t-ok').onclick = () => { el.classList.add('out'); setTimeout(() => { el.remove(); done && done(); }, 400); };
+  setTimeout(() => SFX.boom(), reduced ? 0 : 700);
 }
 
 /* 몬스터 손상 (2026-12-01): HP가 하나 줄 때마다 금·반창고·멍이 늘고, 마지막 한 칸이면 어지러운 별과 연기 */
@@ -1231,6 +1437,7 @@ app.addEventListener('click', e => {
     case 'sound': state.sound = !state.sound; save(); render(); break;
     case 'pin': setPin(); break;
     case 'hero': heroForm(); break;
+    case 'chest': treasureScene(itemsOf(s), null, true); break;   // 다음에 받을 아이템으로 장면만 (기록은 안 바뀜)
     case 'backup': {
       const data = JSON.stringify({...state, undo:[]}, null, 1);
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
