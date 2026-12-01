@@ -850,7 +850,7 @@ function render(){
         <div class="desc">${esc(m.desc)}</div>
         <div class="bottom"><div class="hearts"><span class="lbl">HP</span>${[0,1,2,3].map(k=>`<button class="heart ${k>=c.hp?'gone':''}" data-heart="${i}" data-k="${k}" aria-label="체력 ${k+1}">${HEART}</button>`).join('')}</div>
           <button class="heal-btn" data-heal="${i}" ${c.hp>=HP_MAX?'disabled style="opacity:.4"':''}>놓친 실수 → 회복</button>
-          <button class="go" data-hit="${i}" ${done?'disabled':''}>${done?'내일 또 공격!':'⚔️ 찾았다!'}</button></div>
+          <button class="go" data-hit="${i}" ${done?'disabled':''}>${done?'내일 또 공격!':'⚔️ 공격!'}</button></div>
       </div>${c.kills?`<span class="count">격파 ${c.kills}번</span>`:''}</div>`;
   });
   h += `</div><div class="rules"><ol><li>확인에 성공한 몬스터의 HP 하나 지우기</li><li>놓친 실수가 있으면 몬스터 HP 회복!</li>${state.daily?'<li>HP는 하루에 한 몬스터당 한 개씩만</li>':''}</ol>
