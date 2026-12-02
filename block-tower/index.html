@@ -6,6 +6,10 @@
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>블록 타워 미션</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#2F6BFF">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
 <style>
@@ -48,6 +52,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .bud{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;border:3px solid transparent}
 .bud svg{width:28px;height:28px}
 .bud.on{border-color:var(--ink)}
+.reset.install{border-style:solid;border-color:var(--blue);color:var(--blue);font-family:var(--display);font-size:16px}
 .reset{font-size:14px;color:var(--soft);padding:8px 12px;border-radius:12px;border:2px dashed var(--line);background:var(--card)}
 .reset-ask{display:flex;gap:6px;align-items:center;font-size:14px;background:var(--card);padding:6px 10px;border-radius:12px}
 .reset-ask button{padding:6px 12px;border-radius:10px;border:2px solid var(--line)}
@@ -302,7 +307,7 @@ body.focus .focus-tag{display:inline-block}
     </div>
     <div class="side">
       <div class="buddies" id="buddies"></div>
-      <div id="resetBox"></div>
+      <button class="reset install" id="installBtn" hidden>앱으로 설치</button><div id="resetBox"></div>
     </div>
   </header>
 
@@ -847,4 +852,15 @@ body.focus .focus-tag{display:inline-block}
 })();
 </script>
 
+<script>
+/* 안드로이드 앱으로 설치: Chrome이 설치할 수 있다고 알려 주면 '앱으로 설치' 버튼을 보여 준다 */
+(function(){
+  let evt=null;const btn=document.getElementById('installBtn');
+  const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();evt=e;if(btn&&!standalone)btn.hidden=false});
+  window.addEventListener('appinstalled',()=>{evt=null;if(btn)btn.hidden=true});
+  if(btn)btn.addEventListener('click',async()=>{if(!evt)return;evt.prompt();try{await evt.userChoice}catch(e){}evt=null;btn.hidden=true});
+  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
 </html>
