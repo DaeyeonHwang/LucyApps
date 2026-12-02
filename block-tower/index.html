@@ -223,7 +223,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
 .log h2{font-family:var(--display);font-weight:400;margin:0;font-size:22px}
 #logSum{font-family:var(--display);font-size:18px;color:var(--blue-dark)}
 .log-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.log-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:#F7FAFF;border:2px solid var(--line)}
+.log-list li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:#F7FAFF;border:2px solid var(--line)}
 .log-list li.empty{display:block;color:var(--soft);text-align:center}
 .lf{font-family:var(--display);font-size:18px;color:var(--blue)}
 .lm{font-size:16px;overflow-wrap:anywhere}
@@ -240,6 +240,12 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
 .log-list li.plan-now{border-color:var(--blue);background:var(--blue-soft)}
 .plan-pass .lm{color:var(--soft);text-decoration:line-through;text-decoration-color:rgba(93,107,140,.45)}
 .plan-fail .lm{color:var(--soft)}
+.grip{display:grid;place-items:center;width:28px;height:36px;margin:-4px 0;border-radius:8px;color:var(--soft);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.grip:active{cursor:grabbing;background:var(--blue-soft)}
+.grip-gap{width:28px}
+.log-list li.dragging{box-shadow:0 8px 18px rgba(30,42,74,.22);border-color:var(--blue);background:#fff;position:relative;z-index:2}
+.sheet.soon .bigbat{animation:bpulse 1s ease-in-out infinite}
+@keyframes bpulse{50%{transform:scale(1.05)}}
 .past summary{cursor:pointer;font-family:var(--display);font-size:17px;color:var(--soft)}
 .past-item{padding:8px 0;border-bottom:1px dashed var(--line)}
 .past-item b{font-family:var(--display);font-weight:400;font-size:17px}
@@ -252,7 +258,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
 .today-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .tc{display:flex;align-items:center;gap:5px;font-family:var(--display);font-size:15px;background:#fff;border:2px solid var(--c);border-radius:9px;padding:2px 9px}
 .tc i{width:12px;height:12px;border-radius:3px;background:var(--c)}
-@media (max-width:560px){.log-list li{grid-template-columns:auto minmax(0,1fr)}.ld,.lt,.lr{grid-column:2}}
+@media (max-width:560px){.log-list li{grid-template-columns:auto auto minmax(0,1fr)}.ld,.lt,.lr{grid-column:3}}
 /* 블록 친구 앨범: 지난 수업 한 번 = 카드 한 장 */
 .past summary span{font-size:15px;color:var(--blue-dark)}
 .album{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 10px;scroll-snap-type:x mandatory}
@@ -286,7 +292,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
   </header>
 
   <section class="modes-info" aria-label="오늘의 네 가지 블록">
-    <div class="mi y"><i></i><div><b>자리 고정 블록</b><span>공부할 때 엉덩이를 의자에!</span></div></div>
+    <div class="mi y"><i></i><div><b>자리 고정 블록</b><span>자세는 바르게 엉덩이는 의자에!</span></div></div>
     <div class="mi p"><i></i><div><b>조용 블록</b><span>갑자기 큰 소리 내지 않기!</span></div></div>
     <div class="mi cy"><i></i><div><b>퍼즐 완성 블록</b><span>약속한 시간 안에 끝내기!</span></div></div>
     <div class="mi gr"><i></i><div><b>방해꾼 내쫓기 블록</b><span>수업 끝까지 서랍 속으로!</span></div></div>
@@ -331,7 +337,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
 <script>
 (function(){
   const MODES=[
-    {k:'seat',name:'자리 고정',hint:'엉덩이는 의자에',cls:'y',c:'#FFC93C',d:'#D99A00'},
+    {k:'seat',name:'자리 고정',hint:'자세는 바르게 엉덩이는 의자에',cls:'y',c:'#FFC93C',d:'#D99A00'},
     {k:'quiet',name:'조용',hint:'큰 소리 없이',cls:'p',c:'#A77BFF',d:'#7B4FD9'},
     {k:'time',name:'퍼즐 완성',hint:'시간 안에 끝!',cls:'cy',c:'#2EC4E6',d:'#1592B5'},
     {k:'away',name:'방해꾼 내쫓기',hint:'수업 끝까지 서랍 속으로!',cls:'gr',c:'#3DCB7A',d:'#259A57'}
@@ -343,7 +349,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
   const KEY='block-tower-v2';
   const N=()=>S.rounds.length, LI=()=>S.rounds.length-1;
 
-  function newRound(i){return {mission:EXAMPLES[i%EXAMPLES.length],minutes:10,ok:{seat:false,quiet:false,time:false,away:false},retry:false,result:null,again:false}}
+  function newRound(i){return {mission:'',minutes:10,ok:{seat:false,quiet:false,time:false,away:false},retry:false,result:null,again:false}}
   function fresh(buddy,n){
     return {cur:0,finished:false,crashed:false,plan:null,used:[],buddy:buddy||'red',
       rounds:Array.from({length:n||6},(_,i)=>newRound(i)),
@@ -352,6 +358,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
   let S;
   try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!Array.isArray(S.rounds)||S.rounds.length<MINF||S.rounds.length>MAXF) S=fresh();
+  S.rounds.forEach(r=>{if(!r.result&&EXAMPLES.includes(r.mission))r.mission=''}); // 예전 예시 미션은 지운다
   S.timer.running=false;
   function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -376,6 +383,13 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
     [0,.3,.6].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=1568;
       const t=ac.currentTime+d;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+.26);
       o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.28)});
+  }
+  // 쉬는 시간이 30초 남았을 때부터: 30·20·10초에 점점 높아지는 충전 멜로디, 마지막 5초는 똑딱
+  function breakCue(sec){
+    if(sec===30)tone([523,659,784,1047],'triangle',.16);
+    else if(sec===20)tone([587,740,880,1175],'triangle',.14);
+    else if(sec===10)tone([659,831,988,1319,1568],'triangle',.12);
+    else tone([sec===1?1568:1175],'sine',.1);
   }
   let lock=null;
   async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
@@ -538,7 +552,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
     st.innerHTML=`<div class="round">
       <div class="round-head"><h2>${S.cur+1}층 <small>/ ${N()}층</small></h2>${r.retry?'<span class="retry-tag">다시 도전 중</span>':''}</div>
       <div class="mission"><label for="mission">이번 층 미션 (선생님이 정해 주세요)</label>
-        <input id="mission" value="${esc(r.mission)}" ${done?'disabled':''} autocomplete="off"></div>
+        <input id="mission" value="${esc(r.mission)}" placeholder="이번 층 미션을 적어 주세요" ${done?'disabled':''} autocomplete="off"></div>
       <div class="timer">
         <div class="tbar${frac>0&&frac<=.2?' last':''}" id="tbar" aria-hidden="true">${Array.from({length:10},(_,i)=>`<div class="tb${i>=lit?' gone':''}"></div>`).join('')}</div>
         <div class="trow">
@@ -609,10 +623,11 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
   function renderLog(){
     const done=doneRounds();
     // 오늘 할 미션: 모든 층의 미션을 미리 보여 주고, 아직 안 한 층은 선생님이 바로 고칠 수 있다
+    const fm=firstMovable();
     $('logList').innerHTML=S.rounds.map((r,i)=>{
       const st=r.result==='pass'?'pass':r.result==='fail'?'fail':(i===S.cur&&!S.finished?'now':'next');
       const label={pass:'완성',fail:'쉬어 감',now:'지금',next:'다음'}[st];
-      return `<li class="plan-${st}"><span class="lf">${i+1}층</span>${r.result||S.finished?`<span class="lm">${esc(r.mission)}</span>`:`<input class="lm-in" data-mi="${i}" value="${esc(r.mission)}" aria-label="${i+1}층 미션" autocomplete="off">`}<span class="lt">${fmtLen(r.minutes)}</span><span class="lr ${st}">${label}</span></li>`}).join('');
+      return `<li class="plan-${st}${i>=fm?' movable':''}" data-idx="${i}">${i>=fm?'<span class="grip" title="끌어서 순서 바꾸기">'+GRIP+'</span>':'<span class="grip-gap"></span>'}<span class="lf">${i+1}층</span>${r.result||S.finished?`<span class="lm">${esc(r.mission)||'(미션 없음)'}</span>`:`<input class="lm-in" data-mi="${i}" value="${esc(r.mission)}" aria-label="${i+1}층 미션" placeholder="${i+1}층 미션 적기" autocomplete="off">`}<span class="lt">${fmtLen(r.minutes)}</span><span class="lr ${st}">${label}</span></li>`}).join('');
     $('logSum').textContent=`${N()}개 중 ${done.length}개 끝`;
     renderAlbum();
   }
@@ -644,10 +659,48 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
     $('pastList').innerHTML=order.map(({h,i},k)=>albumCard(h,i,justArchived&&k===0)).join('');
     const sel=H[pastSel];
     $('pastDetail').innerHTML=(justArchived?'<p class="album-new">오늘 카드가 앨범에 들어갔어!</p>':'')+(sel
-      ?`<div class="past-item"><b>${sel.date}</b> <span>${sel.floors}층 중 ${sel.passed}층 완성 · 블록 ${sel.blocks}개</span><ul>${sel.items.map(it=>`<li>${it.f}층 ${esc(it.m)} · 블록 ${it.b}개${it.u?' · '+fmtUsed(it.u):''} · ${it.r==='pass'?'완성':'쉬어 감'}</li>`).join('')}</ul></div>`
+      ?`<div class="past-item"><b>${sel.date}</b> <span>${sel.floors}층 중 ${sel.passed}층 완성 · 블록 ${sel.blocks}개</span><ul>${sel.items.map(it=>`<li>${it.f}층 ${esc(it.m)||'(미션 없음)'} · 블록 ${it.b}개${it.u?' · '+fmtUsed(it.u):''} · ${it.r==='pass'?'완성':'쉬어 감'}</li>`).join('')}</ul></div>`
       :'<p class="note">카드를 누르면 그날 한 미션이 보여요</p>');
     if(justArchived){$('past').open=true;justArchived=false;setTimeout(()=>{try{$('past').scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'})}catch(e){}},80)}
   }
+  /* 오늘 할 미션 순서 바꾸기: 손잡이를 잡고 위아래로 끌기 (터치·마우스 모두).
+     이미 한 층과, 이미 시작한 지금 층은 움직이지 않는다 */
+  const GRIP='<svg viewBox="0 0 12 18" width="14" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="3" cy="9" r="1.8"/><circle cx="9" cy="9" r="1.8"/><circle cx="3" cy="15" r="1.8"/><circle cx="9" cy="15" r="1.8"/></g></svg>';
+  function firstMovable(){
+    if(S.finished)return S.rounds.length;
+    const r=S.rounds[S.cur],tm=S.timer;
+    const started=tm.running||tm.left<tm.total||r.result||r.retry||r.again||MODES.some(m=>r.ok[m.k]);
+    return started?S.cur+1:S.cur;
+  }
+  let drag=null;
+  document.addEventListener('pointerdown',e=>{
+    const g=e.target.closest&&e.target.closest('.grip');if(!g)return;
+    const li=g.closest('li');if(!li)return;
+    e.preventDefault();drag={li,id:e.pointerId};li.classList.add('dragging');
+    try{g.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  document.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    e.preventDefault();
+    const list=$('logList');
+    for(const row of list.querySelectorAll('li.movable')){
+      if(row===drag.li)continue;
+      const b=row.getBoundingClientRect();
+      if(e.clientY>b.top&&e.clientY<b.bottom){list.insertBefore(drag.li,e.clientY<b.top+b.height/2?row:row.nextSibling);break}
+    }
+  });
+  function endDrag(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    drag.li.classList.remove('dragging');drag=null;
+    const order=[...$('logList').querySelectorAll('li.movable')].map(li=>+li.dataset.idx);
+    const start=firstMovable(),before=S.rounds[S.cur],moved=order.map(i=>S.rounds[i]);
+    if(moved.length&&moved.every(Boolean))moved.forEach((r,k)=>{S.rounds[start+k]=r});
+    if(S.rounds[S.cur]!==before&&!S.timer.running)setMinutes(S.rounds[S.cur].minutes);
+    all();
+  }
+  document.addEventListener('pointerup',endDrag);
+  document.addEventListener('pointercancel',endDrag);
+
   function summaryHtml(){
     const done=doneRounds(),t=MODES.map(m=>({m,n:done.reduce((a,x)=>a+(x.r.ok[m.k]?1:0),0)})),total=t.reduce((a,x)=>a+x.n,0);
     return `<div class="today"><div class="today-num"><span>오늘 완성한 블록</span><b>${total}개</b></div>
@@ -751,11 +804,14 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
     S.used[i]=true;all();
     const ov=$('overlay');ov.hidden=false;
     ov.innerHTML=`<div class="sheet"><h3>충전 중</h3><p>선생님께 말하고 쉬는 중이에요</p><div class="bigbat"><i id="bfill" style="width:0%"></i></div><div class="clock" id="bclock">${fmt(total)}</div><button class="btn ghosty" data-act="endbreak">일찍 돌아왔어요</button></div>`;
-    wake();clearInterval(biv);
+    wake();clearInterval(biv);const CUES=[30,20,10,5,4,3,2,1];let cueI=0;
     biv=setInterval(()=>{
       const left=Math.max(0,endAt-Date.now());
       const f=$('bfill');if(f)f.style.width=((1-left/total)*100)+'%';
       const c=$('bclock');if(c)c.textContent=fmt(left);
+      const sec=Math.ceil(left/1000);
+      let fired=0;while(sec>0&&cueI<CUES.length&&sec<=CUES[cueI]){fired=CUES[cueI];cueI++} // 지나간 알람 지점은 한 번만
+      if(fired){breakCue(fired);const sh=ov.querySelector('.sheet');if(sh&&!sh.classList.contains('soon')){sh.classList.add('soon');const p=sh.querySelector('p');if(p)p.textContent='30초 남았어요! 자리로 갈 준비~'}}
       if(left<=0){clearInterval(biv);tone([784,1047,1319,1047,1319,1568],'square',.14);
         ov.innerHTML=`<div class="sheet ring"><h3>충전 완료! 자리로!</h3><p>블록 친구가 기다리고 있어</p><button class="btn big" data-act="endbreak">자리에 앉았어요</button></div>`}
     },250);
@@ -824,7 +880,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;ali
       case 'doreset':case 'newclass':{
         archive();
         const keep=S.rounds.map(x=>({mission:x.mission,minutes:x.minutes}));
-        S=fresh(S.buddy,keep.length);S.rounds.forEach((x,i)=>{x.mission=keep[i].mission;x.minutes=keep[i].minutes});setMinutes(S.rounds[0].minutes);
+        S=fresh(S.buddy,keep.length);S.rounds.forEach((x,i)=>{x.minutes=keep[i].minutes}); // 미션은 빈칸으로, 시간만 이어 받기setMinutes(S.rounds[0].minutes);
         clearInterval(iv);renderReset(false);break;}
       case 'endbreak':clearInterval(biv);$('overlay').hidden=true;$('overlay').innerHTML='';unwake();return;
       default:return;
